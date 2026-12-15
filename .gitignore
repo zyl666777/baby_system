@@ -10,7 +10,11 @@ target/
 *.log
 
 # ---------- 本機資料庫與資料 ----------
-data/
+# 只忽略後端 H2 資料庫資料夾；src/data、public/data 是網站程式與資料，一定要上傳
+/data/
+baby-symptom-api/data/
+baby-symptom/baby-symptom-api/data/
+ml/data/
 *.mv.db
 *.trace.db
 

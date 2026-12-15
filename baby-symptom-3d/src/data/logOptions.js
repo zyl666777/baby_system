@@ -1,0 +1,26 @@
+// 寶寶紀錄頁的選項與文字
+
+export const FEED = { breastL: '親餵 左', breastR: '親餵 右', bottle: '瓶餵' };
+export const DIAPER = { wet: '濕', dirty: '便', both: '濕＋便' };
+
+// 簡化的大便顏色選項；偏白、紅黑屬於需要注意的顏色
+export const STOOL_COLORS = [
+  { id: 'yellow', label: '黃', hex: '#e6b422' },
+  { id: 'green', label: '綠', hex: '#6b8e23' },
+  { id: 'brown', label: '褐', hex: '#8b5a2b' },
+  { id: 'pale', label: '偏淡／灰白', hex: '#e8e2c8', warn: 'pale' },
+  { id: 'red', label: '帶血／黑', hex: '#7a1f1f', warn: 'blood' },
+];
+
+export const STOOL_WARNINGS = {
+  pale: '大便偏淡或灰白，請對照兒童健康手冊的「嬰兒大便辨識卡」，並盡快帶寶寶就醫。',
+  blood: '大便帶血或呈黑色，請盡快帶寶寶就醫。',
+};
+
+export const GROWTH_METRICS = {
+  weight: { label: '體重', unit: 'kg' },
+  length: { label: '身長', unit: 'cm' },
+  head: { label: '頭圍', unit: 'cm' },
+};
+
+export const ML = { initial: 60, step: 10, min: 10, max: 400 };
