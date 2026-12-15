@@ -65,5 +65,21 @@ export const COUNTY_HEALTH = {
   lienchiang: { title: '連江縣衛生福利局', url: null },
 };
 
+/** 找保母（居家托育人員）：全國查詢入口與挑選時要確認的事 */
+export const NANNY = {
+  links: [
+    { label: '居家托育人員（保母）查詢與媒合', url: 'https://ncwisweb.sfaa.gov.tw/', desc: '衛福部社家署，可查已登記的保母' },
+    { label: '各縣市居家托育服務中心連絡表', url: 'https://www.sfaa.gov.tw/sfaa/list/detail/5h1/5vv', desc: '協助媒合、輔導與訪視保母' },
+  ],
+  // 縣市搜尋連結的主題，畫面會在前面加上縣市名稱
+  searchTopics: ['居家托育服務中心', '準公共保母'],
+  checklist: [
+    '確認保母有縣市政府核發的居家托育服務登記證書',
+    '想領托育補助，要選有和縣市政府簽約的「準公共」保母',
+    '簽訂書面托育契約，寫清楚收托時間、費用與請假規定',
+    '先到保母家看環境：安全的睡眠空間、門窗與插座防護',
+  ],
+};
+
 /** 每個縣市都附的搜尋連結（找當地的育兒衛教、預防接種、親子館） */
 export const LOCAL_SEARCH_TOPICS = ['育兒衛教', '兒童預防接種', '兒童發展聯合評估中心'];

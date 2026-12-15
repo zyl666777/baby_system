@@ -36,6 +36,20 @@ export class HealthView {
     ].filter(Boolean));
   }
 
+  /** 目前縣市找保母：全國查詢、當地居家托育服務中心、挑選時要確認的事 */
+  renderNanny(node, county, nanny, quasiMonthly) {
+    node.replaceChildren(
+      el('h2', {}, `${county.name}找保母`),
+      el('p', { class: 'muted small' },
+        `保母（居家托育人員）要向縣市政府登記。0–2 歲送托「準公共」保母，每月可領托育補助 ${quasiMonthly.toLocaleString('zh-TW')} 元起（與育兒津貼擇一）。`),
+      el('ul', { class: 'health-links' },
+        ...nanny.links.map((l) => el('li', {}, ext(l.url, l.label), el('span', { class: 'muted small' }, l.desc))),
+        ...nanny.searchTopics.map((t) => el('li', {}, ext(search(`${county.name} ${t}`), `搜尋${county.name}${t}`)))),
+      el('h3', {}, '挑選時確認'),
+      el('ul', { class: 'small' }, ...nanny.checklist.map((x) => el('li', {}, x))),
+    );
+  }
+
   /** 全台 22 縣市衛生局一覽，點縣市名稱切換上面的縣市 */
   renderAll(counties, healthById, currentId) {
     this.nodes.all.replaceChildren(...counties.map((c) => {

@@ -1,6 +1,6 @@
 // Controller：育兒資源頁。接收 View 的操作 → 更新 ResourceModel → 叫 View 重畫。
 import { CENTRAL, COUNTY_BONUS_SOURCE, CHILDCARE_LINKS } from '../data/policies.js';
-import { NATIONAL_HEALTH, COUNTY_HEALTH, HEALTH_SOURCE, LOCAL_SEARCH_TOPICS } from '../data/healthResources.js';
+import { NATIONAL_HEALTH, COUNTY_HEALTH, HEALTH_SOURCE, LOCAL_SEARCH_TOPICS, NANNY } from '../data/healthResources.js';
 import { ResourceModel, estimate } from '../models/resourceModel.js';
 import { $ } from '../utils/dom.js';
 import { PolicyView } from '../views/resources/policyView.js';
@@ -41,6 +41,7 @@ export async function startResourceApp() {
     policy.renderCounty(model.county, COUNTY_BONUS_SOURCE);
     health.renderLocal(model.county, COUNTY_HEALTH[model.countyId], LOCAL_SEARCH_TOPICS, HEALTH_SOURCE);
     health.renderAll(model.counties, COUNTY_HEALTH, model.countyId);
+    health.renderNanny($('#nannyCard'), model.county, NANNY, CENTRAL.childcare.quasi.base);
     renderCalc();
     renderFacilities();
   }
