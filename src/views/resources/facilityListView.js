@@ -47,7 +47,9 @@ export class FacilityListView {
             el('strong', {}, f.name),
             el('span', { class: 'small muted' }, [f.district, f.type, f.capacity ? `收托 ${f.capacity} 人` : null].filter(Boolean).join('・')),
             el('span', { class: 'small' }, f.address),
-            typeof f.lat === 'number' ? null : el('span', { class: 'tag tiny' }, '尚無座標'),
+            typeof f.lat === 'number'
+              ? (f.approx ? el('span', { class: 'tag tiny' }, '地圖位置為路段概略') : null)
+              : el('span', { class: 'tag tiny' }, '尚無座標'),
           ),
           el('div', { class: 'facility-actions small' },
             el('a', { href: mapsLink(f.address), target: '_blank', rel: 'noopener' }, '在 Google 地圖開啟 ↗'),

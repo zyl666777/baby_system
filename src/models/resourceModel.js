@@ -48,7 +48,7 @@ export function estimate({ countyId, parity, care, income }) {
 
 export class ResourceModel {
   constructor() {
-    this.countyId = 'newtaipei'; // 示範資料目前只有新北市
+    this.countyId = 'newtaipei'; // 預設縣市
     this.facilities = [];
     this.facilityMeta = null;
     this.query = '';

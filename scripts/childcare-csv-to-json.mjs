@@ -22,7 +22,7 @@ import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CONTACT = 'baby-symptom-3d (請改成你的專案網址或聯絡信箱)';
+const CONTACT = 'baby_system (https://zyl666777.github.io/baby_system/)';
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(here, '../public/data/childcare.json');
 const CACHE = resolve(here, '.geocode-cache.json');
@@ -95,6 +95,18 @@ function toItems(rows) {
 // ---------- 座標查詢 ----------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// 「新北市汐止區XX里樟樹一路137巷26號」→「新北市汐止區樟樹一路」；找不到路名時回傳 null
+function roadOf(q, it) {
+  let rest = q.startsWith(it.county) ? q.slice(it.county.length) : q;
+  while (it.district && rest.startsWith(it.district)) rest = rest.slice(it.district.length);
+  const village = rest.match(/^[^\d路街道]{1,4}?[里村](?![路街道])/)?.[0];
+  rest = rest.replace(/^[^\d路街道]{1,4}?[里村](?![路街道])/, '').replace(/^\d+鄰/, '');
+  const m = rest.match(/^([^\d]*?(?:大道|路|街)(?:[一二三四五六七八九十\d]+段)?)/);
+  // 離島、鄉村地址常只有村里沒有路名，就退到村里
+  const tail = m?.[1] ?? village;
+  return tail ? `${it.county}${it.district ?? ''}${tail}` : null;
+}
+
 async function geocode(items) {
   const cache = existsSync(CACHE) ? JSON.parse(await readFile(CACHE, 'utf8')) : {};
   let asked = 0;
@@ -102,22 +114,33 @@ async function geocode(items) {
     if (it.lat != null && it.lng != null) continue;
     // 去掉樓層、括號，地址比較容易查到
     const q = it.address.replace(/（.*?）|\(.*?\)/g, '').replace(/\d+(、\d+)*樓.*$/, '');
-    if (!(q in cache)) {
-      await sleep(1100); // 每秒最多 1 次
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tw&q=${encodeURIComponent(q)}`;
-      try {
-        const res = await fetch(url, { headers: { 'User-Agent': CONTACT, 'Accept-Language': 'zh-TW' } });
-        const [hit] = res.ok ? await res.json() : [];
-        cache[q] = hit ? [Number(hit.lat), Number(hit.lon)] : null;
-      } catch (e) {
-        console.warn(`查詢失敗：${q}（${e.message}）`);
-        continue; // 不寫入快取，下次重試
+    // OpenStreetMap 在台灣大多沒有門牌，查不到時退回「縣市＋區＋路段」，座標標成概略位置
+    const road = roadOf(q, it);
+    const tries = [[q, false], ...(road ? [[road, true]] : [])];
+    for (const [query, approx] of tries) {
+      if (!(query in cache)) {
+        await sleep(1100); // 每秒最多 1 次
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tw&q=${encodeURIComponent(query)}`;
+        try {
+          const res = await fetch(url, { headers: { 'User-Agent': CONTACT, 'Accept-Language': 'zh-TW' } });
+          const [hit] = res.ok ? await res.json() : [];
+          // 路段結果要落在同一個區，避免同名道路跑到別的地方
+          const ok = hit && (!approx || !it.district || hit.display_name.includes(it.district));
+          cache[query] = ok ? [Number(hit.lat), Number(hit.lon)] : null;
+        } catch (e) {
+          console.warn(`查詢失敗：${query}（${e.message}）`);
+          break; // 不寫入快取，下次重試
+        }
+        asked++;
+        if (asked % 20 === 0) await writeFile(CACHE, JSON.stringify(cache, null, 1));
+        process.stdout.write(`\r已查詢 ${asked} 筆`);
       }
-      asked++;
-      if (asked % 20 === 0) await writeFile(CACHE, JSON.stringify(cache, null, 1));
-      process.stdout.write(`\r已查詢 ${asked} 筆`);
+      if (cache[query]) {
+        [it.lat, it.lng] = cache[query];
+        if (approx) it.approx = true;
+        break;
+      }
     }
-    if (cache[q]) [it.lat, it.lng] = cache[q];
   }
   await writeFile(CACHE, JSON.stringify(cache, null, 1));
   if (asked) process.stdout.write('\n');
