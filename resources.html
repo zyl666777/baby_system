@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>育兒資源</title>
+    <title>育兒與衛教資源</title>
   </head>
   <body>
     <header class="top">
       <a class="back" href="./index.html">← 症狀圖解</a>
-      <h1>育兒資源</h1>
+      <h1>育兒與衛教資源</h1>
       <span class="spacer"></span>
       <a class="back" href="./log.html">寶寶紀錄 →</a>
     </header>
@@ -18,7 +18,23 @@
       <section class="card picker">
         <label for="county"><strong>我住在</strong></label>
         <select id="county"></select>
-        <p class="small muted">選好縣市後，下面的補助、試算和托育地圖都會跟著換。</p>
+        <p class="small muted">選好縣市後，下面的衛教資源、補助、試算和托育地圖都會跟著換。</p>
+      </section>
+
+      <!-- 全國衛教資源 -->
+      <section class="card span-2">
+        <h2>全國衛教資源網站</h2>
+        <div id="healthNational"></div>
+      </section>
+
+      <!-- 目前縣市的衛教資源 -->
+      <section class="card" id="healthLocal"></section>
+
+      <!-- 全台縣市衛生局 -->
+      <section class="card">
+        <h2>全台縣市衛生局</h2>
+        <p class="muted small">點縣市名稱可以切換整頁的縣市。</p>
+        <ul id="healthAll" class="county-health"></ul>
       </section>
 
       <!-- 中央政策 -->

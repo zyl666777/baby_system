@@ -13,6 +13,7 @@
     <nav class="tabs" role="tablist">
       <button type="button" class="tab on" data-tab="symptoms" role="tab">症狀</button>
       <button type="button" class="tab" data-tab="feedback" role="tab">使用者回報 <span class="count-badge" id="feedbackCount" hidden></span></button>
+      <button type="button" class="tab" data-tab="knowledge" role="tab">衛教知識 <span class="count-badge" id="knowledgeCount" hidden></span></button>
       <button type="button" class="tab" data-tab="audit" role="tab">稽核紀錄</button>
     </nav>
     <div class="who">
@@ -178,6 +179,26 @@
     </div>
     <ul class="feedback-list" id="feedbackRows"></ul>
     <p id="feedbackEmpty" class="muted center" hidden>沒有這個狀態的回報</p>
+  </main>
+
+  <!-- 衛教知識分頁：家長／醫護投稿先進草稿，審閱後發布 -->
+  <main id="tab-knowledge" class="audit" hidden>
+    <div class="audit-head">
+      <h2>衛教知識</h2>
+      <div class="list-tools">
+        <select id="knowledgeStatus" aria-label="狀態篩選">
+          <option value="DRAFT">待審閱（草稿）</option>
+          <option value="PUBLISHED">已發布</option>
+          <option value="ARCHIVED">已下架</option>
+          <option value="">全部</option>
+        </select>
+        <button type="button" class="btn ghost" id="reloadKnowledge">重新整理</button>
+        <button type="button" class="btn primary" id="newKnowledge">＋ 新增衛教知識</button>
+      </div>
+    </div>
+    <p class="muted small kn-hint">發布前請確認內容只是一般衛教、不替家長判斷病情，並填寫審閱者。前台只會顯示「已發布」的文章。</p>
+    <ul class="feedback-list" id="knowledgeRows"></ul>
+    <p id="knowledgeEmpty" class="muted center" hidden>沒有這個狀態的文章</p>
   </main>
 
   <!-- 稽核紀錄分頁 -->

@@ -134,7 +134,7 @@ ul { padding-left: 1.2em; line-height: 1.7; }
 
 /* 相關部位標籤、依情況就醫 */
 .part-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-.part-tag { font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; background: #fbe9e3; color: #a4472f; }
+.part-tag { font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; background: #e3f2ef; color: #2f7d74; }
 .care-note { margin-top: 18px; background: var(--bg); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 4px 14px; }
 .care-note h3 { margin: 8px 0 2px; }
 .care-note p { margin: 4px 0 8px; }
@@ -203,3 +203,10 @@ ul { padding-left: 1.2em; line-height: 1.7; }
   .panel { order: 1; border-left: 0; border-top: 1px solid var(--line); }
   .sidebar { order: 2; border-right: 0; border-top: 1px solid var(--line); }
 }
+
+/* 後端審閱發布的衛教知識 */
+.knowledge { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+.knowledge-item { background: var(--bg); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.knowledge-item h4 { margin: 4px 0; font-size: 0.95rem; }
+.knowledge-item p { white-space: pre-wrap; }
+.report-link + .report-link { margin-left: 12px; }

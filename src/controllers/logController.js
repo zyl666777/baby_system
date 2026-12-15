@@ -1,13 +1,14 @@
 // Controller：寶寶紀錄頁。接收 View 的操作 → 更新 LogModel → 叫 View 重畫。
 import { LogModel } from '../models/logModel.js';
 import { FEED, DIAPER, STOOL_COLORS, STOOL_WARNINGS, GROWTH_METRICS, ML } from '../data/logOptions.js';
-import { dayKey } from '../utils/date.js';
+import { dayKey, hhmm } from '../utils/date.js';
 import { $ } from '../utils/dom.js';
 import { ProfileView } from '../views/log/profileView.js';
 import { RecordView } from '../views/log/recordView.js';
 import { TodayView } from '../views/log/todayView.js';
 import { GrowthView } from '../views/log/growthView.js';
 import { BackupView } from '../views/log/backupView.js';
+import { BabyCardView } from '../views/log/babyCardView.js';
 
 const SYMPTOM_PAGE = './index.html';
 
@@ -74,16 +75,34 @@ export function startLogApp() {
     growth.renderTable([...model.growth].reverse());
   }
 
+  function renderCard() {
+    const stool = model.lastStool();
+    const color = stool && STOOL_COLORS.find((c) => c.id === stool.color);
+    const now = new Date();
+    babyCard.render({
+      profile: model.profile,
+      ageText: model.ageText(),
+      growth: model.latestGrowth(),
+      metrics: GROWTH_METRICS,
+      average: model.dailyAverage(7),
+      stool: color ? { label: color.label, date: dayKey(new Date(stool.t)) } : null,
+      note: model.cardNote,
+      printedAt: `${dayKey(now)} ${hhmm(now)}`,
+    });
+  }
+
   function renderAll() {
     renderProfile();
     renderRecords();
     renderGrowth();
+    renderCard();
   }
 
   function addEvent(ev) {
     model.addEvent(record.time, ev);
     record.resetTime();
     renderRecords();
+    renderCard();
   }
 
   // ---------- 建立 View，接上操作 ----------
@@ -93,9 +112,24 @@ export function startLogApp() {
       model.setProfile(values);
       renderProfile();
       renderGrowth();
+      renderCard();
       backup.toast('已儲存寶寶資料');
     },
   });
+
+  const babyCard = new BabyCardView($('#babyCard'), {
+    onSaveNote(text) {
+      model.setCardNote(text);
+      renderCard();
+      backup.toast('已儲存備註');
+    },
+    onPrint() {
+      renderCard(); // 更新「整理於」的時間
+      document.body.classList.add('print-card');
+      window.print();
+    },
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-card'));
 
   const record = new RecordView(
     {
@@ -141,6 +175,7 @@ export function startLogApp() {
       onDelete(id) {
         model.deleteEvent(id);
         renderRecords();
+        renderCard();
       },
     },
   );
@@ -152,6 +187,7 @@ export function startLogApp() {
         if (!model.addGrowth(values)) return backup.toast('至少填一項數值', true);
         growth.resetForm();
         renderGrowth();
+        renderCard();
         backup.toast('已新增生長紀錄');
       },
       onMetricChange(m) {
@@ -161,6 +197,7 @@ export function startLogApp() {
       onDelete(id) {
         model.deleteGrowth(id);
         renderGrowth();
+        renderCard();
       },
     },
     GROWTH_METRICS,

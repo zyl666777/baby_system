@@ -5,11 +5,12 @@ const CATEGORY = { GENERAL: '一般', PREEMIE: '早產兒' };
 const STATUS = { DRAFT: '草稿', PUBLISHED: '已發布', ARCHIVED: '已下架' };
 const ACTION = {
   CREATE: '新增', UPDATE: '修改', STATUS: '改狀態', DELETE: '刪除',
-  LOGIN_OK: '登入成功', LOGIN_FAIL: '登入失敗', FEEDBACK: '處理回報',
+  LOGIN_OK: '登入成功', LOGIN_FAIL: '登入失敗', FEEDBACK: '處理回報', KNOWLEDGE: '衛教知識',
 };
 const FB_STATUS = { NEW: '待處理', IN_PROGRESS: '處理中', RESOLVED: '已修正', REJECTED: '不採納' };
 const FB_CATEGORY = { WRONG: '內容錯誤', OUTDATED: '資料過期', LINK: '連結失效', OTHER: '其他' };
 const FB_PAGE = { SYMPTOM: '症狀頁', RESOURCE: '育兒資源頁', OTHER: '其他' };
+const KN_ROLE = { PARENT: '家長投稿', MEDICAL: '醫護投稿', ADMIN: '管理員新增' };
 
 const $ = (sel) => document.querySelector(sel);
 const form = $('#form');
@@ -327,11 +328,86 @@ async function loadFeedbackCount() {
 $('#reloadFeedback').addEventListener('click', loadFeedback);
 $('#feedbackStatus').addEventListener('change', loadFeedback);
 
+// ---------- 衛教知識 ----------
+/** 一篇文章的編輯卡；a 為 null 時是新增 */
+function knowledgeItem(a) {
+  const input = (name, props = {}) => el('input', { name, value: a?.[name] ?? '', ...props });
+  const status = el('select', { name: 'status', 'aria-label': '狀態' },
+    ...Object.entries(STATUS).map(([v, label]) => el('option', { value: v, selected: v === (a?.status ?? 'DRAFT') }, label)));
+  const body = el('textarea', { name: 'body', rows: 5, maxLength: 3000, value: a?.body ?? '', placeholder: '用家長看得懂的話寫一般衛教，不做個別判斷' });
+  const err = el('p', { class: 'error-banner', hidden: true });
+  const f = el('form', { class: 'kn-form', noValidate: true },
+    el('label', { class: 'field' }, el('span', {}, '標題 *'), input('title', { maxLength: 100 })),
+    el('div', { class: 'row two' },
+      el('label', { class: 'field' }, el('span', {}, '主題代碼（症狀或部位）'), input('topicCode', { maxLength: 60, placeholder: '例如：jaundice、head；空白表示一般育兒' })),
+      el('label', { class: 'field' }, el('span', {}, '出處網址'), input('sourceUrl', { maxLength: 500, placeholder: 'https://' }))),
+    el('label', { class: 'field' }, el('span', {}, '內容 *'), body),
+    el('div', { class: 'row three' },
+      el('label', { class: 'field' }, el('span', {}, '狀態'), status),
+      el('label', { class: 'field' }, el('span', {}, '審閱者（發布必填）'), input('reviewedBy', { maxLength: 50, placeholder: '例如：王醫師（兒科）' })),
+      el('label', { class: 'field' }, el('span', {}, '審閱日期'), input('reviewedAt', { type: 'date' }))),
+    el('label', { class: 'field' }, el('span', {}, '審閱備註（不公開）'), input('adminNote', { maxLength: 500 })),
+    err,
+    el('div', { class: 'fb-actions' }, el('button', { type: 'submit', class: 'btn primary small' }, a ? '儲存' : '新增')));
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const v = Object.fromEntries(new FormData(f));
+    const data = { ...v, reviewedAt: v.reviewedAt || null, version: a?.version ?? null };
+    try {
+      await (a
+        ? api(`/api/admin/knowledge/${a.id}`, { method: 'PUT', body: data })
+        : api('/api/admin/knowledge', { method: 'POST', body: data }));
+      toast(a ? `文章 #${a.id} 已更新` : '已新增文章');
+      await loadKnowledge();
+    } catch (x) {
+      err.textContent = [x.message, ...Object.values(x.errors || {})].join('：');
+      err.hidden = false;
+    }
+  });
+  return el('li', { class: `feedback st-${a?.status === 'DRAFT' ? 'NEW' : a?.status ?? 'NEW'}` },
+    a ? el('div', { class: 'fb-head' },
+      el('strong', {}, `#${a.id}`),
+      badge(KN_ROLE[a.authorRole] ?? a.authorRole, 'cat-GENERAL'),
+      a.authorName ? el('span', { class: 'small' }, `署名：${a.authorName}`) : '',
+      badge(STATUS[a.status], `st-${a.status}`),
+      el('span', { class: 'small muted' }, `${fmtTime(a.updatedAt)}（${a.updatedBy}）`)) : el('strong', {}, '新增衛教知識'),
+    a?.sourceUrl ? el('p', { class: 'small' }, '出處：', safeLink(a.sourceUrl)) : '',
+    f);
+}
+
+async function loadKnowledge() {
+  try {
+    const st = $('#knowledgeStatus').value;
+    const rows = await api(`/api/admin/knowledge${st ? `?status=${st}` : ''}`);
+    $('#knowledgeRows').replaceChildren(...rows.map(knowledgeItem));
+    $('#knowledgeEmpty').hidden = rows.length > 0;
+    await loadKnowledgeCount();
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+async function loadKnowledgeCount() {
+  const { draft: n } = await api('/api/admin/knowledge/count');
+  $('#knowledgeCount').textContent = n;
+  $('#knowledgeCount').hidden = !n;
+}
+$('#reloadKnowledge').addEventListener('click', loadKnowledge);
+$('#knowledgeStatus').addEventListener('change', loadKnowledge);
+$('#newKnowledge').addEventListener('click', () => {
+  const item = knowledgeItem(null);
+  $('#knowledgeRows').prepend(item);
+  $('#knowledgeEmpty').hidden = true;
+  item.querySelector('input').focus();
+});
+
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
-  for (const name of ['symptoms', 'feedback', 'audit']) $(`#tab-${name}`).hidden = t.dataset.tab !== name;
+  for (const name of ['symptoms', 'feedback', 'knowledge', 'audit']) $(`#tab-${name}`).hidden = t.dataset.tab !== name;
   if (t.dataset.tab === 'audit') loadAudit();
   if (t.dataset.tab === 'feedback') loadFeedback();
+  if (t.dataset.tab === 'knowledge') loadKnowledge();
 }));
 
 // ---------- 啟動 ----------
@@ -345,6 +421,7 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
     await loadList();
     fillForm(null);
     await loadFeedbackCount();
+    await loadKnowledgeCount();
   } catch (e) {
     toast(`載入失敗：${e.message}`, 'err');
   }

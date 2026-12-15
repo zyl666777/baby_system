@@ -6,6 +6,7 @@ import { ListView } from '../views/listView.js';
 import { PanelView } from '../views/panelView.js';
 import { CompareView } from '../views/compareView.js';
 import { createFeedback } from './feedbackController.js';
+import { createKnowledge } from './knowledgeController.js';
 
 export async function startSymptomApp() {
   const model = new SymptomModel(await loadSymptoms());
@@ -26,7 +27,11 @@ export async function startSymptomApp() {
 
   function renderPanel() {
     const sym = model.selectedSymptom;
-    if (sym) panel.showSymptom(sym, CARE_NOTE, sym.parts.map((p) => model.partName(p)));
+    if (sym) {
+      panel.showSymptom(sym, CARE_NOTE, sym.parts.map((p) => model.partName(p)));
+      // 後端審閱過的相關衛教知識；讀回來時若已換成別的症狀就不顯示
+      knowledge.load(sym.id).then((list) => { if (model.selectedSymptom === sym) panel.showKnowledge(list); });
+    }
     else if (model.selectedPart) panel.showPart(model.partName(model.selectedPart));
     else if (model.mode === 'preemie') panel.showPreemieIntro(model.comparison());
     else panel.showWelcome();
@@ -99,8 +104,11 @@ export async function startSymptomApp() {
     { onSelectSymptom: actions.selectSymptom, onClear: actions.clear },
   );
   const report = createFeedback();
+  const knowledge = createKnowledge();
   const panel = new PanelView(byId('panel'), {
     onReport: (sym) => report({ page: 'SYMPTOM', code: sym.id, name: sym.name }),
+    onShare: (sym) => knowledge.open({ code: sym.id, name: sym.name }),
+    canShare: knowledge.canSubmit,
   });
   const compare = new CompareView(
     {

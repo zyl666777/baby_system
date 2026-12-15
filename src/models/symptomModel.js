@@ -3,7 +3,7 @@ import { parts, CARE_NOTE, symptoms as localSymptoms } from '../data/symptoms.js
 import { sizeAt, pretermCategory, FULL_TERM_WEEKS } from '../data/growth.js';
 
 const SELECT_COLOR = '#5b8def';
-const SYMPTOM_COLOR = '#e07a5f'; // 選了症狀時相關部位的顏色（不代表嚴重程度）
+const SYMPTOM_COLOR = '#3fa594'; // 選了症狀時相關部位的顏色（衛教用柔和綠，不代表嚴重程度）
 
 /** 讀取症狀：設定 VITE_API_URL 就讀 Spring Boot 後端，沒設定或失敗就用本機資料 */
 export async function loadSymptoms() {

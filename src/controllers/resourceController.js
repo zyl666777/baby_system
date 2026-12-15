@@ -1,11 +1,13 @@
 // Controller：育兒資源頁。接收 View 的操作 → 更新 ResourceModel → 叫 View 重畫。
 import { CENTRAL, COUNTY_BONUS_SOURCE, CHILDCARE_LINKS } from '../data/policies.js';
+import { NATIONAL_HEALTH, COUNTY_HEALTH, HEALTH_SOURCE, LOCAL_SEARCH_TOPICS } from '../data/healthResources.js';
 import { ResourceModel, estimate } from '../models/resourceModel.js';
 import { $ } from '../utils/dom.js';
 import { PolicyView } from '../views/resources/policyView.js';
 import { CalcView } from '../views/resources/calcView.js';
 import { MapView } from '../views/resources/mapView.js';
 import { FacilityListView } from '../views/resources/facilityListView.js';
+import { HealthView } from '../views/resources/healthView.js';
 import { createFeedback } from './feedbackController.js';
 
 // 相對路徑：部署在 GitHub Pages 子路徑（/repo-name/）時也找得到
@@ -37,6 +39,8 @@ export async function startResourceApp() {
   function renderCounty() {
     policy.renderSelect(model.counties, model.countyId, model.countByCounty());
     policy.renderCounty(model.county, COUNTY_BONUS_SOURCE);
+    health.renderLocal(model.county, COUNTY_HEALTH[model.countyId], LOCAL_SEARCH_TOPICS, HEALTH_SOURCE);
+    health.renderAll(model.counties, COUNTY_HEALTH, model.countyId);
     renderCalc();
     renderFacilities();
   }
@@ -62,6 +66,11 @@ export async function startResourceApp() {
     { onCounty: changeCounty, onReport: (t) => report({ page: 'RESOURCE', ...t }) },
   );
 
+  const health = new HealthView(
+    { national: $('#healthNational'), local: $('#healthLocal'), all: $('#healthAll') },
+    { onCounty: changeCounty },
+  );
+
   const calc = new CalcView({ form: $('#calcForm'), result: $('#calcResult') }, { onChange: renderCalc });
 
   const map = new MapView($('#map'), { onPick: pick, onCounty: changeCounty });
@@ -80,6 +89,7 @@ export async function startResourceApp() {
   );
 
   // ---------- 啟動 ----------
+  health.renderNational(NATIONAL_HEALTH, HEALTH_SOURCE);
   policy.renderCentral(CENTRAL);
   facilities.renderLinks(CHILDCARE_LINKS);
   renderCounty(); // 先畫政策與試算，托育資料讀完再補

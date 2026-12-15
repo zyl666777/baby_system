@@ -33,7 +33,7 @@ public class SecurityConfig {
     /** H2 主控台：只給管理員，需要放寬 iframe 與 CSRF 設定，所以獨立一組規則 */
     @Bean
     @Order(1)
-    SecurityFilterChain h2Console(HttpSecurity http) throws Exception {
+    SecurityFilterChain h2ConsoleChain(HttpSecurity http) throws Exception {
         http.securityMatcher(PathRequest.toH2Console())
             .authorizeHttpRequests(a -> a.anyRequest().hasRole("ADMIN"))
             .csrf(c -> c.disable())
@@ -51,6 +51,9 @@ public class SecurityConfig {
                 .requestMatchers(antMatcher(HttpMethod.GET, "/api/parts"), antMatcher(HttpMethod.GET, "/api/symptoms")).permitAll()
                 // 公開：前台回報資訊錯誤（有欄位驗證與頻率限制，見 FeedbackService）
                 .requestMatchers(antMatcher(HttpMethod.POST, "/api/feedback")).permitAll()
+                // 公開：衛教知識（讀已發布內容、家長／醫護投稿；投稿有欄位驗證與頻率限制，見 KnowledgeService）
+                .requestMatchers(antMatcher(HttpMethod.GET, "/api/knowledge"),
+                        antMatcher(HttpMethod.POST, "/api/knowledge/submissions")).permitAll()
                 .requestMatchers(antMatcher("/"), antMatcher("/login"), antMatcher("/error")).permitAll()
                 // 管理：一定要登入且是 ADMIN
                 .requestMatchers(antMatcher("/admin"), antMatcher("/admin/**"), antMatcher("/api/admin/**")).hasRole("ADMIN")
@@ -58,7 +61,8 @@ public class SecurityConfig {
                 .anyRequest().denyAll())
             // 回報 API 由其他網域（GitHub Pages）呼叫、不使用登入 Cookie，所以不需要 CSRF token；
             // 其他會修改資料的請求（管理後台）仍然要 CSRF
-            .csrf(c -> c.ignoringRequestMatchers(antMatcher(HttpMethod.POST, "/api/feedback")))
+            .csrf(c -> c.ignoringRequestMatchers(antMatcher(HttpMethod.POST, "/api/feedback"),
+                    antMatcher(HttpMethod.POST, "/api/knowledge/submissions")))
             .formLogin(f -> f.defaultSuccessUrl("/admin/", true))
             .logout(l -> l.logoutSuccessUrl("/login?logout"))
             .cors(Customizer.withDefaults())
@@ -105,6 +109,8 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/parts", publicApi);
         source.registerCorsConfiguration("/api/symptoms", publicApi);
         source.registerCorsConfiguration("/api/feedback", feedbackApi);
+        source.registerCorsConfiguration("/api/knowledge", publicApi);
+        source.registerCorsConfiguration("/api/knowledge/submissions", feedbackApi);
         return source;
     }
 }

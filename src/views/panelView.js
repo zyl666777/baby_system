@@ -2,7 +2,7 @@
 import { el } from '../utils/dom.js';
 
 export class PanelView {
-  /** @param {{ onReport(sym): void }} handlers */
+  /** @param {{ onReport(sym): void, onShare(sym): void, canShare: boolean }} handlers */
   constructor(panelEl, handlers) {
     this.el = panelEl;
     this.handlers = handlers;
@@ -24,8 +24,30 @@ export class PanelView {
       sym.care?.length ? el('ul', {}, ...sym.care.map((x) => el('li', {}, x))) : null,
       el('section', { class: 'care-note' }, el('h3', {}, note.title), el('p', {}, note.text)),
       el('p', { class: 'muted small' }, '以上為一般衛教，不能取代醫師診斷。'),
+      el('p', { class: 'small' }, el('a', { class: 'nav-log', href: './resources.html' }, '全國與各縣市衛教資源 →')),
+      this.knowledgeSlot = el('section', { class: 'knowledge', hidden: true }),
       el('button', { type: 'button', class: 'report-link', onclick: () => this.handlers.onReport(sym) }, '內容有誤？回報給我們'),
+      this.handlers.canShare
+        ? el('button', { type: 'button', class: 'report-link', onclick: () => this.handlers.onShare(sym) }, '有相關衛教知識？分享給大家')
+        : null,
     ].filter(Boolean));
+  }
+
+  /** 後端審閱發布的相關衛教知識；showSymptom 之後才呼叫 */
+  showKnowledge(articles) {
+    if (!this.knowledgeSlot) return;
+    this.knowledgeSlot.hidden = !articles.length;
+    this.knowledgeSlot.replaceChildren(
+      el('h3', {}, '更多衛教知識'),
+      ...articles.map((a) => el('article', { class: 'knowledge-item' },
+        el('h4', {}, a.title),
+        el('p', {}, a.body),
+        el('p', { class: 'muted small' }, [
+          a.authorName ? `${a.authorName}分享` : null,
+          a.reviewedBy ? `${a.reviewedBy}審閱` : null,
+        ].filter(Boolean).join('・'),
+        a.sourceUrl && /^https?:\/\//.test(a.sourceUrl)
+          ? el('a', { href: a.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, ' 出處 ↗') : null))));
   }
 
   /** 只選了部位、還沒選症狀 */

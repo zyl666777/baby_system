@@ -1,0 +1,45 @@
+/* 上下跑馬燈：衛教風格的柔和色，不用紅色警示色 */
+:root { --ticker-h: 32px; }
+
+.ticker {
+  height: var(--ticker-h); overflow: hidden; display: flex; align-items: center;
+  font-size: 0.88rem; letter-spacing: 0.03em;
+}
+.ticker-top { background: #2f7d74; color: #fff; }
+.ticker-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: #eef6ef; color: #2f5d3a; border-top: 1px solid #d5e8d8;
+}
+.ticker-label {
+  flex: none; height: 100%; display: flex; align-items: center; padding: 0 14px;
+  font-weight: 700; white-space: nowrap;
+}
+.ticker-top .ticker-label { background: #25665f; }
+.ticker-top .ticker-label::before { content: '☎ '; }
+.ticker-bottom .ticker-label { background: #dcebdd; }
+.ticker-bottom .ticker-label::before { content: '💡 '; }
+
+.ticker-window { flex: 1; overflow: hidden; min-width: 0; }
+.ticker-track { display: flex; width: max-content; animation: ticker-scroll var(--dur, 50s) linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; } /* 滑鼠移上去暫停，方便閱讀 */
+.ticker-group { display: flex; }
+.ticker-group span { padding: 0 2em; white-space: nowrap; }
+.ticker-group span + span { border-left: 1px solid currentColor; border-left-color: rgb(127 127 127 / 0.35); }
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* 系統設定「減少動態效果」：不捲動，只顯示第一則 */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; width: auto; }
+  .ticker-group + .ticker-group, .ticker-group span + span { display: none; }
+}
+
+/* 下方跑馬燈固定在底部，內容留出空間 */
+body.has-ticker { padding-bottom: var(--ticker-h); }
+/* 症狀頁原本占滿整個畫面高度，扣掉上下兩條跑馬燈 */
+.has-ticker .app { height: calc(100vh - 2 * var(--ticker-h)); }
+@media (max-width: 900px) { .has-ticker .app { height: auto; } }
+@media (max-width: 600px) { .ticker-label { padding: 0 10px; font-size: 0.8rem; } }

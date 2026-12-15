@@ -186,3 +186,8 @@ table.list { width: 100%; border-collapse: collapse; }
 .fb-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .fb-actions input { flex: 1; min-width: 200px; }
 .feedback a { word-break: break-all; }
+
+/* 衛教知識 */
+.kn-hint { margin: 10px 16px 0; }
+.kn-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.kn-form textarea { resize: vertical; }

@@ -63,8 +63,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .colors p { margin: 0 0 8px; font-size: 0.9rem; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; }
 .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
-.alert { background: #fbe7e5; color: var(--danger); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 0.9rem; }
-.alert a { color: var(--danger); font-weight: 600; }
+.alert { background: #eaf4f2; color: #2f5d57; border-left: 4px solid #3fa594; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 0.9rem; }
+.alert a { color: #2f7d74; font-weight: 600; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
 .stat { background: var(--bg); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -127,4 +127,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 @media (max-width: 760px) {
   .wrap { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+}
+
+/* 嬰兒紀錄卡 */
+.span-all { grid-column: 1 / -1; }
+.baby-card { border-color: #cfe6e1; }
+.bc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; }
+.bc-grid h3 { margin-top: 4px; }
+.bc-grid dl { margin: 0; }
+.bc-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); font-size: 0.9rem; }
+.bc-row dt { color: var(--muted); }
+.bc-row dd { margin: 0; text-align: right; }
+.bc-note { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 12px; }
+.bc-note label { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.bc-note textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; color: var(--text); }
+.bc-note-print { display: none; }
+
+/* 列印紀錄卡：只印這一張 */
+@media print {
+  body.print-card > *:not(.wrap), body.print-card .wrap > *:not(#babyCard) { display: none !important; }
+  body.print-card { padding: 0 !important; background: #fff; }
+  body.print-card .wrap { display: block; padding: 0; }
+  body.print-card #babyCard { border: 1px solid #999; }
+  body.print-card .no-print, body.print-card .bc-note { display: none; }
+  body.print-card .bc-note-print { display: block; }
 }

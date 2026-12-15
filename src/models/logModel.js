@@ -3,7 +3,7 @@ import { DAY, dayKey } from '../utils/date.js';
 import { GROWTH_METRICS } from '../data/logOptions.js';
 
 const KEY = 'baby-log-v1';
-const empty = () => ({ version: 1, profile: null, events: [], growth: [] });
+const empty = () => ({ version: 1, profile: null, events: [], growth: [], cardNote: '' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 export class LogModel {
@@ -139,6 +139,38 @@ export class LogModel {
       .map((g) => ({ x: (new Date(g.date) - new Date(p.birthDate)) / DAY / 7 - offset, y: g[metric], date: g.date }));
   }
 
+  // ---------- 嬰兒紀錄卡 ----------
+  /** 每一項（體重、身長、頭圍）最近一次的量測：{ weight: { value, date }, ... } */
+  latestGrowth() {
+    const out = {};
+    for (const g of this.data.growth) {
+      for (const k of Object.keys(GROWTH_METRICS)) if (g[k] != null) out[k] = { value: g[k], date: g.date };
+    }
+    return out;
+  }
+
+  /** 最近 n 天（含今天）平均每天的餵食、濕尿布、大便次數，四捨五入到小數一位 */
+  dailyAverage(n = 7, now = Date.now()) {
+    const days = this.recentDays(n, now);
+    const avg = (k) => Math.round((days.reduce((s, d) => s + d[k], 0) / n) * 10) / 10;
+    return { days: n, feeds: avg('feeds'), wet: avg('wet'), dirty: avg('dirty') };
+  }
+
+  /** 最近一次有記錄顏色的大便：{ color, t }，沒有則 null */
+  lastStool() {
+    const e = [...this.data.events].reverse().find((x) => x.type === 'diaper' && x.color);
+    return e ? { color: e.color, t: e.t } : null;
+  }
+
+  get cardNote() {
+    return this.data.cardNote ?? '';
+  }
+
+  setCardNote(text) {
+    this.data.cardNote = text.slice(0, 500);
+    this.#save();
+  }
+
   // ---------- 備份 ----------
   exportJson() {
     return JSON.stringify(this.data, null, 2);
@@ -148,7 +180,7 @@ export class LogModel {
   static parseBackup(text) {
     const d = JSON.parse(text);
     if (!d || !Array.isArray(d.events) || !Array.isArray(d.growth)) throw new Error('格式不正確');
-    return { version: 1, profile: d.profile ?? null, events: d.events, growth: d.growth };
+    return { version: 1, profile: d.profile ?? null, events: d.events, growth: d.growth, cardNote: typeof d.cardNote === 'string' ? d.cardNote : '' };
   }
 
   replaceAll(data) {

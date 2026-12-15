@@ -93,6 +93,17 @@ erDiagram
 | PATCH | `/api/admin/symptoms/{id}/status` | 管理員 | 只改狀態 |
 | DELETE | `/api/admin/symptoms/{id}` | 管理員 | 刪除 |
 | GET | `/api/admin/audit-logs` | 管理員 | 最近 100 筆稽核紀錄 |
+| GET | `/api/knowledge?topic=jaundice` | 公開 | 已發布的衛教知識（不含審閱備註） |
+| POST | `/api/knowledge/submissions` | 公開 | 家長或醫護投稿，一律存成草稿；同來源 1 小時最多 3 篇 |
+| GET | `/api/admin/knowledge?status=DRAFT` | 管理員 | 衛教知識列表（含草稿、下架） |
+| POST | `/api/admin/knowledge` | 管理員 | 直接新增 |
+| PUT | `/api/admin/knowledge/{id}` | 管理員 | 修改、審閱、發布（需帶 `version`；發布必填審閱者） |
+
+### 衛教知識庫（V4）
+
+家長或醫護人員在前台症狀說明下方按「有相關衛教知識？分享給大家」投稿，內容先存成草稿。
+管理員在後台「衛教知識」分頁審閱、修改，填上審閱者後改成「已發布」，前台才會顯示。
+已發布的文章也是之後衛教問答 agent 的檢索來源。測試在 `src/test/java/com/babysymptom/knowledge/KnowledgeApiTest.java`（`mvn test`）。
 
 ## 資安設計（藍隊重點）
 
