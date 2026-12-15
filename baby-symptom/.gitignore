@@ -27,3 +27,7 @@ Thumbs.db
 *.pem
 application-prod.properties
 baby-symptom-3d/scripts/.geocode-cache.json
+
+# ---------- 投稿分類模型（檔案很大，放雲端硬碟，不進 Git）----------
+models/
+*.onnx

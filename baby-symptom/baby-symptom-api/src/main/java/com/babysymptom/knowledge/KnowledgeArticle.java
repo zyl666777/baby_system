@@ -1,6 +1,8 @@
 package com.babysymptom.knowledge;
 
 import com.babysymptom.domain.ContentStatus;
+import com.babysymptom.classify.AiResult;
+import com.babysymptom.classify.Classification;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -46,6 +48,8 @@ public class KnowledgeArticle {
     private String ipHash;
     @Version
     private long version;
+    @Embedded
+    private AiResult ai;   // 分類模型的判斷；模型沒放時為 null
 
     protected KnowledgeArticle() {}
 
@@ -93,5 +97,7 @@ public class KnowledgeArticle {
     public Instant getUpdatedAt() { return updatedAt; }
     public String getUpdatedBy() { return updatedBy; }
     public long getVersion() { return version; }
+    public AiResult getAi() { return ai; }
+    public void applyClassification(Classification c) { this.ai = new AiResult(c); }
     // ipHash 不提供 getter：不會出現在 API 回應裡
 }

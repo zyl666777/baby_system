@@ -1,6 +1,7 @@
 package com.babysymptom.feedback;
 
 import com.babysymptom.audit.AuditService;
+import com.babysymptom.classify.ContentClassifier;
 import com.babysymptom.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -27,14 +28,16 @@ public class FeedbackService {
     private final FeedbackRepository repo;
     private final AuditService audit;
     private final LineNotifier line;
+    private final ContentClassifier classifier;
     private final String salt;
     private final Map<String, Deque<Instant>> recent = new ConcurrentHashMap<>();
 
-    public FeedbackService(FeedbackRepository repo, AuditService audit, LineNotifier line,
+    public FeedbackService(FeedbackRepository repo, AuditService audit, LineNotifier line, ContentClassifier classifier,
                            @Value("${app.feedback.ip-salt}") String salt) {
         this.repo = repo;
         this.audit = audit;
         this.line = line;
+        this.classifier = classifier;
         this.salt = salt;
     }
 
@@ -46,6 +49,7 @@ public class FeedbackService {
         checkRate(ipHash);
         Feedback saved = repo.save(new Feedback(req.page(), blankToNull(req.targetCode()), blankToNull(req.targetName()),
                 req.category(), req.message().strip(), blankToNull(req.sourceUrl()), blankToNull(req.contact()), ipHash));
+        classifier.classify(saved.getMessage()).ifPresent(saved::applyClassification); // 只給管理員排序參考
         line.notifyNew(saved);
         return saved.getId();
     }

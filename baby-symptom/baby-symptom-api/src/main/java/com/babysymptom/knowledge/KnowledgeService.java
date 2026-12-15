@@ -1,6 +1,7 @@
 package com.babysymptom.knowledge;
 
 import com.babysymptom.audit.AuditService;
+import com.babysymptom.classify.ContentClassifier;
 import com.babysymptom.domain.ContentStatus;
 import com.babysymptom.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,13 +28,15 @@ public class KnowledgeService {
 
     private final KnowledgeRepository repo;
     private final AuditService audit;
+    private final ContentClassifier classifier;
     private final String salt;
     private final Map<String, Deque<Instant>> recent = new ConcurrentHashMap<>();
 
-    public KnowledgeService(KnowledgeRepository repo, AuditService audit,
+    public KnowledgeService(KnowledgeRepository repo, AuditService audit, ContentClassifier classifier,
                             @Value("${app.feedback.ip-salt}") String salt) {
         this.repo = repo;
         this.audit = audit;
+        this.classifier = classifier;
         this.salt = salt;
     }
 
@@ -50,7 +53,9 @@ public class KnowledgeService {
         checkRate(ipHash);
         KnowledgeArticle a = new KnowledgeArticle(req.role(), blankToNull(req.authorName()), ipHash, "public");
         a.setContent(req.title().strip(), req.body().strip(), blankToNull(req.topicCode()), blankToNull(req.sourceUrl()));
-        return repo.save(a).getId();
+        a = repo.save(a);
+        classifier.classify(a.getTitle() + "\n" + a.getBody()).ifPresent(a::applyClassification); // 只給管理員排序參考
+        return a.getId();
     }
 
     /** 已發布的文章；topic 有值時只回傳該主題 */

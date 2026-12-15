@@ -103,7 +103,12 @@ erDiagram
 
 家長或醫護人員在前台症狀說明下方按「有相關衛教知識？分享給大家」投稿，內容先存成草稿。
 管理員在後台「衛教知識」分頁審閱、修改，填上審閱者後改成「已發布」，前台才會顯示。
-已發布的文章也是之後衛教問答 agent 的檢索來源。測試在 `src/test/java/com/babysymptom/knowledge/KnowledgeApiTest.java`（`mvn test`）。
+已發布的文章也是之後衛教問答 agent 的檢索來源。
+
+### 投稿分類模型（V5，選用）
+
+回報與衛教投稿送出時，如果 `models/` 裡有 PyTorch 匯出的 `model.onnx`、`tokenizer.json`、`labels.json`，後端會用 ONNX Runtime 分類，結果存在 `ai_*` 欄位，後台顯示「AI：…」標籤並把可疑的排到最後。
+模型只用來排序，不會自動刪除或發布。沒放模型時自動停用，其他功能不受影響。模型資料夾可以用 `app.classifier.dir` 改；匯出格式見根目錄的 `ml/README.md`。測試在 `src/test/java/com/babysymptom/knowledge/KnowledgeApiTest.java`（`mvn test`）。
 
 ## 資安設計（藍隊重點）
 

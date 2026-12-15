@@ -11,6 +11,32 @@ const FB_STATUS = { NEW: '待處理', IN_PROGRESS: '處理中', RESOLVED: '已�
 const FB_CATEGORY = { WRONG: '內容錯誤', OUTDATED: '資料過期', LINK: '連結失效', OTHER: '其他' };
 const FB_PAGE = { SYMPTOM: '症狀頁', RESOURCE: '育兒資源頁', OTHER: '其他' };
 const KN_ROLE = { PARENT: '家長投稿', MEDICAL: '醫護投稿', ADMIN: '管理員新增' };
+const AI_SPAM = { NORMAL: '正常', SPAM: '疑似垃圾', MALICIOUS: '疑似惡意' };
+const AI_CATEGORY = { WRONG: '內容錯誤', OUTDATED: '資料過期', LINK: '連結失效', KNOWLEDGE: '新衛教知識', OTHER: '其他' };
+
+// ---------- 分類模型的判斷（只供排序參考，不會自動處理） ----------
+const isSuspect = (x) => Boolean(x.ai && x.ai.spamLabel !== 'NORMAL');
+
+/** 可疑的排到最後，其餘維持原本順序 */
+function suspectLast(rows) {
+  return [...rows.filter((x) => !isSuspect(x)), ...rows.filter(isSuspect)];
+}
+
+function aiBadge(ai) {
+  if (!ai) return '';
+  const text = ai.spamLabel === 'NORMAL'
+    ? `AI：${AI_CATEGORY[ai.category] ?? ai.category}`
+    : `AI：${AI_SPAM[ai.spamLabel] ?? ai.spamLabel} ${Math.round(ai.spamScore * 100)}%`;
+  return el('span', { class: `badge ai ai-${ai.spamLabel}`, title: `模型 ${ai.model}，僅供參考` }, text);
+}
+
+async function loadClassifierStatus() {
+  try {
+    const s = await api('/api/admin/classifier');
+    const text = s.ready ? `分類模型：${s.model}（只排序，不自動處理）` : '分類模型：未載入';
+    document.querySelectorAll('.ai-status').forEach((n) => (n.textContent = text));
+  } catch { /* 狀態讀不到不影響其他功能 */ }
+}
 
 const $ = (sel) => document.querySelector(sel);
 const form = $('#form');
@@ -300,6 +326,7 @@ function feedbackItem(f) {
       el('strong', {}, `#${f.id} ${f.targetName ?? '（未指定項目）'}`),
       badge(FB_CATEGORY[f.category] ?? f.category, 'cat-GENERAL'),
       badge(FB_PAGE[f.page] ?? f.page, 'st-DRAFT'),
+      aiBadge(f.ai),
       el('span', { class: 'small muted' }, fmtTime(f.createdAt))),
     el('p', { class: 'fb-msg' }, f.message),
     f.sourceUrl ? el('p', { class: 'small' }, '來源：', safeLink(f.sourceUrl)) : '',
@@ -312,7 +339,7 @@ async function loadFeedback() {
   try {
     const st = $('#feedbackStatus').value;
     const rows = await api(`/api/admin/feedback${st ? `?status=${st}` : ''}`);
-    $('#feedbackRows').replaceChildren(...rows.map(feedbackItem));
+    $('#feedbackRows').replaceChildren(...suspectLast(rows).map(feedbackItem));
     $('#feedbackEmpty').hidden = rows.length > 0;
     await loadFeedbackCount();
   } catch (e) {
@@ -371,6 +398,7 @@ function knowledgeItem(a) {
       badge(KN_ROLE[a.authorRole] ?? a.authorRole, 'cat-GENERAL'),
       a.authorName ? el('span', { class: 'small' }, `署名：${a.authorName}`) : '',
       badge(STATUS[a.status], `st-${a.status}`),
+      aiBadge(a.ai),
       el('span', { class: 'small muted' }, `${fmtTime(a.updatedAt)}（${a.updatedBy}）`)) : el('strong', {}, '新增衛教知識'),
     a?.sourceUrl ? el('p', { class: 'small' }, '出處：', safeLink(a.sourceUrl)) : '',
     f);
@@ -380,7 +408,7 @@ async function loadKnowledge() {
   try {
     const st = $('#knowledgeStatus').value;
     const rows = await api(`/api/admin/knowledge${st ? `?status=${st}` : ''}`);
-    $('#knowledgeRows').replaceChildren(...rows.map(knowledgeItem));
+    $('#knowledgeRows').replaceChildren(...suspectLast(rows).map(knowledgeItem));
     $('#knowledgeEmpty').hidden = rows.length > 0;
     await loadKnowledgeCount();
   } catch (e) {
@@ -422,6 +450,7 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
     fillForm(null);
     await loadFeedbackCount();
     await loadKnowledgeCount();
+    await loadClassifierStatus();
   } catch (e) {
     toast(`載入失敗：${e.message}`, 'err');
   }

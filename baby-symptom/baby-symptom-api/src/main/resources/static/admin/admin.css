@@ -191,3 +191,7 @@ table.list { width: 100%; border-collapse: collapse; }
 .kn-hint { margin: 10px 16px 0; }
 .kn-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .kn-form textarea { resize: vertical; }
+
+/* 分類模型的判斷：灰綠色＝正常，橘色＝可疑；只是參考，不用紅色警示 */
+.badge.ai { background: #e3f2ef; color: #2f6f68; }
+.badge.ai-SPAM, .badge.ai-MALICIOUS { background: #fdf0dc; color: #8a5a00; }
