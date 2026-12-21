@@ -22,6 +22,7 @@ export class PanelView {
       el('ul', {}, ...sym.signs.map((x) => el('li', {}, x))),
       sym.care?.length ? el('h3', {}, '居家照護') : null,
       sym.care?.length ? el('ul', {}, ...sym.care.map((x) => el('li', {}, x))) : null,
+      sym.link ? el('p', {}, el('a', { class: 'nav-log', href: sym.link.href }, sym.link.text)) : null,
       el('section', { class: 'care-note' }, el('h3', {}, note.title), el('p', {}, note.text)),
       el('p', { class: 'muted small' }, '以上為一般衛教，不能取代醫師診斷。'),
       el('p', { class: 'small' }, el('a', { class: 'nav-log', href: './resources.html' }, '全國與各縣市衛教資源 →')),

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>早產兒視網膜病變 3D 眼球</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="back" href="./index.html">← 症狀圖解</a>
+      <h1>早產兒視網膜病變（ROP）3D 眼球</h1>
+      <span class="spacer"></span>
+      <a class="back" href="./resources.html">育兒與衛教資源 →</a>
+    </header>
+
+    <main class="wrap rop-wrap">
+      <!-- 3D 眼球剖面：拖曳旋轉、滾輪或雙指縮放 -->
+      <section class="card rop-stage" id="eyeViewport" aria-label="眼球剖面 3D 模型，可拖曳旋轉">
+        <svg class="rop-lines" id="eyeLines" aria-hidden="true"></svg>
+        <div id="eyeLabels"></div>
+        <p class="rop-hint small muted">拖曳旋轉、滾輪縮放。紅色＝動脈，藍色＝靜脈</p>
+      </section>
+
+      <div class="rop-side">
+        <section class="card">
+          <h3 style="margin-top:0">分期</h3>
+          <div class="rop-seg" id="ropStages"></div>
+          <div class="rop-toggles" style="margin-top:10px">
+            <label><input type="checkbox" id="ropMark" checked /> 圈出病變處</label>
+            <label><input type="checkbox" id="ropPlus" /> Plus 病變</label>
+            <label><input type="checkbox" id="ropLabels" checked /> 顯示標註</label>
+            <button type="button" id="ropSpin" aria-pressed="false">自動旋轉</button>
+            <button type="button" id="ropReset">重設視角</button>
+          </div>
+        </section>
+
+        <section class="card" id="ropInfo" aria-live="polite"></section>
+
+        <section class="card">
+          <p style="margin:0"><strong>血管長到哪裡（由視神經盤往周邊）</strong></p>
+          <div class="rop-bar" id="ropReach"></div>
+          <p class="small muted" id="ropReachText"></p>
+        </section>
+
+        <p class="small muted">
+          <span id="ropNotShown"></span>
+          本頁為衛教示意圖，比例經過簡化，不能取代眼科醫師的檢查。符合條件的早產兒請依醫師安排的時間做眼底篩檢。
+        </p>
+      </div>
+    </main>
+
+    <script type="module" src="/src/rop.js"></script>
+  </body>
+</html>

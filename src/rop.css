@@ -1,0 +1,48 @@
+/* ROP 3D 眼球頁。共用 log.css 的色票與卡片樣式 */
+@import './log.css';
+
+.rop-wrap { grid-template-columns: minmax(0, 1fr) 340px; max-width: 1280px; }
+.rop-stage {
+  position: relative; height: min(76vh, 720px); min-height: 420px; padding: 0; overflow: hidden;
+  background: radial-gradient(circle at 45% 40%, #fff, var(--bg) 75%); touch-action: none;
+}
+.rop-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.rop-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rop-lines line { stroke: var(--text); stroke-width: 1.2; opacity: 0.7; }
+.rop-lines circle { fill: var(--text); }
+.rop-label {
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font-size: 0.88rem; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.94);
+  transition: opacity 0.2s;
+}
+.rop-label.hot { background: var(--danger); color: #fff; }
+.rop-label.zone { background: #ffd84a; }
+.rop-label.dim { opacity: 0.28; }
+.rop-hint { position: absolute; left: 14px; bottom: 12px; pointer-events: none; }
+
+.rop-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rop-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rop-seg button, .rop-toggles button, .rop-toggles label { min-height: 44px; }
+.rop-seg button[aria-pressed='true'], .rop-toggles button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: #fff; }
+.rop-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.rop-toggles label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.92rem;
+}
+.rop-toggles input { width: 18px; height: 18px; margin: 0; accent-color: var(--danger); }
+.rop-tag {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--danger);
+  background: #fbe9e1; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px;
+}
+.rop-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.rop-key.ring { background: #ffb300; }
+.rop-key.zone { background: #ffd84a; opacity: 0.7; }
+.rop-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 10px 0 4px; background: #e8e1d8; }
+.rop-bar span { background: #f0a582; }
+.rop-bar i { width: 4px; background: #fff; box-shadow: 0 0 0 1px #d9c9be; }
+
+@media (max-width: 900px) {
+  .rop-wrap { grid-template-columns: 1fr; }
+  .rop-stage { height: 62vh; }
+}
+@media (prefers-reduced-motion: reduce) { .rop-label { transition: none; } }

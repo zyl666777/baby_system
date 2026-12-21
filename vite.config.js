@@ -7,11 +7,12 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      // 三個頁面：症狀圖解、寶寶紀錄、育兒資源
+      // 四個頁面：症狀圖解、寶寶紀錄、育兒資源、ROP 3D 眼球
       input: {
         main: resolve(__dirname, 'index.html'),
         log: resolve(__dirname, 'log.html'),
         resources: resolve(__dirname, 'resources.html'),
+        rop: resolve(__dirname, 'rop.html'),
       },
     },
   },
