@@ -12,74 +12,226 @@ import { BabyCardView } from '../views/log/babyCardView.js';
 
 const SYMPTOM_PAGE = './index.html';
 
-/** 時間軸上每筆紀錄要顯示的文字 */
-function describe(e) {
-  if (e.type === 'feed') return `${FEED[e.kind]}${e.ml ? ` ${e.ml} ml` : ''}`;
-  const color = STOOL_COLORS.find((c) => c.id === e.color);
-  return `尿布：${DIAPER[e.kind]}${color ? `（${color.label}）` : ''}`;
-}
-
-export function startLogApp() {
+export class LogController {
   // 介面暫存狀態（不需要存檔的部分）
-  let ml = ML.initial;
-  let pendingDiaper = null;
-  let metric = 'weight';
+  #ml = ML.initial;
+  #pendingDiaper = null;
+  #metric = 'weight';
 
-  const backup = new BackupView(
-    { exportBtn: $('#exportBtn'), importFile: $('#importFile'), clearBtn: $('#clearBtn'), toast: $('#toast') },
-    {
-      onExport() {
-        backup.download(model.exportJson(), `寶寶紀錄-${dayKey(new Date())}.json`);
+  #model;
+  #backup;
+  #profile;
+  #babyCard;
+  #record;
+  #today;
+  #growth;
+
+  constructor() {
+    // 先建立 BackupView：LogModel 存檔失敗時要用它的 toast 通知
+    this.#backup = new BackupView(
+      { exportBtn: $('#exportBtn'), importFile: $('#importFile'), clearBtn: $('#clearBtn'), toast: $('#toast') },
+      {
+        onExport: () => this.#export(),
+        onImport: (text) => this.#import(text),
+        onClear: () => this.#clear(),
       },
-      onImport(text) {
-        let data;
-        try {
-          data = LogModel.parseBackup(text);
-        } catch {
-          return backup.toast('檔案格式不正確', true);
-        }
-        if (!backup.confirm('匯入會取代目前這台裝置上的所有紀錄，確定嗎？')) return;
-        model.replaceAll(data);
-        renderAll();
-        backup.toast('已匯入備份');
+    );
+    this.#model = new LogModel((msg) => this.#toast(msg, true));
+    this.#createViews();
+  }
+
+  /** 第一次畫面＋每分鐘更新「距上次餵食」 */
+  start() {
+    this.#renderAll();
+    setInterval(() => this.#renderRecords(), 60000);
+    return this;
+  }
+
+  /** 時間軸上每筆紀錄要顯示的文字 */
+  static describe(e) {
+    if (e.type === 'feed') return `${FEED[e.kind]}${e.ml ? ` ${e.ml} ml` : ''}`;
+    const color = STOOL_COLORS.find((c) => c.id === e.color);
+    return `尿布：${DIAPER[e.kind]}${color ? `（${color.label}）` : ''}`;
+  }
+
+  #toast(msg, isError = false) {
+    this.#backup.toast(msg, isError);
+  }
+
+  // ---------- 建立 View，接上操作 ----------
+  #createViews() {
+    const model = this.#model;
+
+    this.#profile = new ProfileView($('#profileCard'), {
+      onEdit: () => this.#profile.edit(model.profile),
+      onSave: (values) => {
+        model.setProfile(values);
+        this.#renderProfile();
+        this.#renderGrowth();
+        this.#renderCard();
+        this.#toast('已儲存寶寶資料');
       },
-      onClear() {
-        if (!backup.confirm('確定要清除這台裝置上的所有紀錄嗎？建議先匯出備份。')) return;
-        model.clear();
-        renderAll();
+    });
+
+    this.#babyCard = new BabyCardView($('#babyCard'), {
+      onSaveNote: (text) => {
+        model.setCardNote(text);
+        this.#renderCard();
+        this.#toast('已儲存備註');
       },
-    },
-  );
-  const model = new LogModel((msg) => backup.toast(msg, true));
+      onPrint: () => {
+        this.#renderCard(); // 更新「整理於」的時間
+        document.body.classList.add('print-card');
+        window.print();
+      },
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-card'));
+
+    this.#record = new RecordView(
+      {
+        when: $('#when'), mlOut: $('#mlOut'), colorPick: $('#colorPick'), colorBtns: $('#colorBtns'),
+        colorSkip: $('#colorSkip'), alert: $('#stoolAlert'),
+        feedButtons: document.querySelectorAll('[data-feed]'),
+        mlButtons: document.querySelectorAll('[data-ml]'),
+        diaperButtons: document.querySelectorAll('[data-diaper]'),
+      },
+      {
+        onFeed: (kind) => this.#feed(kind),
+        onMlStep: (delta) => {
+          this.#ml = Math.min(ML.max, Math.max(ML.min, this.#ml + delta));
+          this.#record.setMl(this.#ml);
+        },
+        onDiaper: (kind) => this.#diaper(kind),
+        onStoolColor: (color) => this.#stoolColor(color),
+      },
+      STOOL_COLORS,
+    );
+
+    this.#today = new TodayView(
+      { stats: $('#todayStats'), since: $('#sinceFeed'), timeline: $('#timeline'), week: $('#week') },
+      {
+        onDelete: (id) => {
+          model.deleteEvent(id);
+          this.#renderRecords();
+          this.#renderCard();
+        },
+      },
+    );
+
+    this.#growth = new GrowthView(
+      { form: $('#growthForm'), tabs: $('#chartTabs'), chart: $('#growthChart'), table: $('#growthTable') },
+      {
+        onAdd: (values) => {
+          if (!model.addGrowth(values)) return this.#toast('至少填一項數值', true);
+          this.#growth.resetForm();
+          this.#renderGrowth();
+          this.#renderCard();
+          this.#toast('已新增生長紀錄');
+        },
+        onMetricChange: (m) => {
+          this.#metric = m;
+          this.#renderGrowth();
+        },
+        onDelete: (id) => {
+          model.deleteGrowth(id);
+          this.#renderGrowth();
+          this.#renderCard();
+        },
+      },
+      GROWTH_METRICS,
+    );
+  }
+
+  // ---------- 使用者操作 ----------
+  #addEvent(ev) {
+    this.#model.addEvent(this.#record.time, ev);
+    this.#record.resetTime();
+    this.#renderRecords();
+    this.#renderCard();
+  }
+
+  #feed(kind) {
+    const ml = this.#ml;
+    this.#addEvent({ type: 'feed', kind, ...(kind === 'bottle' ? { ml } : {}) });
+    this.#toast(`已記錄：${FEED[kind]}${kind === 'bottle' ? ` ${ml} ml` : ''}`);
+  }
+
+  #diaper(kind) {
+    this.#record.showAlert(null);
+    if (kind === 'wet') {
+      this.#addEvent({ type: 'diaper', kind });
+      this.#toast('已記錄：濕尿布');
+      return;
+    }
+    this.#pendingDiaper = kind; // 有大便：先問顏色
+    this.#record.showColorPicker(true);
+  }
+
+  #stoolColor(color) {
+    const kind = this.#pendingDiaper;
+    this.#addEvent({ type: 'diaper', kind, ...(color ? { color: color.id } : {}) });
+    this.#toast(`已記錄：${DIAPER[kind]}${color ? `（${color.label}）` : ''}`);
+    this.#record.showColorPicker(false);
+    this.#pendingDiaper = null;
+    if (color?.warn) this.#record.showAlert(STOOL_WARNINGS[color.warn], SYMPTOM_PAGE);
+  }
+
+  #export() {
+    this.#backup.download(this.#model.exportJson(), `寶寶紀錄-${dayKey(new Date())}.json`);
+  }
+
+  #import(text) {
+    let data;
+    try {
+      data = LogModel.parseBackup(text);
+    } catch {
+      return this.#toast('檔案格式不正確', true);
+    }
+    if (!this.#backup.confirm('匯入會取代目前這台裝置上的所有紀錄，確定嗎？')) return;
+    this.#model.replaceAll(data);
+    this.#renderAll();
+    this.#toast('已匯入備份');
+  }
+
+  #clear() {
+    if (!this.#backup.confirm('確定要清除這台裝置上的所有紀錄嗎？建議先匯出備份。')) return;
+    this.#model.clear();
+    this.#renderAll();
+  }
 
   // ---------- 畫面更新 ----------
-  function renderProfile() {
-    if (model.profile) profile.show(model.profile, model.ageText());
-    else profile.edit(null);
+  #renderProfile() {
+    const model = this.#model;
+    if (model.profile) this.#profile.show(model.profile, model.ageText());
+    else this.#profile.edit(null);
   }
 
-  function renderRecords() {
+  #renderRecords() {
+    const model = this.#model;
     const { events, summary } = model.today();
-    today.renderToday(
+    this.#today.renderToday(
       summary,
-      events.map((e) => ({ id: e.id, time: new Date(e.t), type: e.type, text: describe(e) })),
+      events.map((e) => ({ id: e.id, time: new Date(e.t), type: e.type, text: LogController.describe(e) })),
       model.minutesSinceLastFeed(),
     );
-    today.renderWeek(model.recentDays(7));
+    this.#today.renderWeek(model.recentDays(7));
   }
 
-  function renderGrowth() {
-    growth.renderChart(model.growthPoints(metric), {
+  #renderGrowth() {
+    const model = this.#model;
+    const metric = this.#metric;
+    this.#growth.renderChart(model.growthPoints(metric), {
       metric, hasBirthDate: Boolean(model.profile?.birthDate), corrected: model.isPreterm(),
     });
-    growth.renderTable([...model.growth].reverse());
+    this.#growth.renderTable([...model.growth].reverse());
   }
 
-  function renderCard() {
+  #renderCard() {
+    const model = this.#model;
     const stool = model.lastStool();
     const color = stool && STOOL_COLORS.find((c) => c.id === stool.color);
     const now = new Date();
-    babyCard.render({
+    this.#babyCard.render({
       profile: model.profile,
       ageText: model.ageText(),
       growth: model.latestGrowth(),
@@ -91,119 +243,10 @@ export function startLogApp() {
     });
   }
 
-  function renderAll() {
-    renderProfile();
-    renderRecords();
-    renderGrowth();
-    renderCard();
+  #renderAll() {
+    this.#renderProfile();
+    this.#renderRecords();
+    this.#renderGrowth();
+    this.#renderCard();
   }
-
-  function addEvent(ev) {
-    model.addEvent(record.time, ev);
-    record.resetTime();
-    renderRecords();
-    renderCard();
-  }
-
-  // ---------- 建立 View，接上操作 ----------
-  const profile = new ProfileView($('#profileCard'), {
-    onEdit: () => profile.edit(model.profile),
-    onSave(values) {
-      model.setProfile(values);
-      renderProfile();
-      renderGrowth();
-      renderCard();
-      backup.toast('已儲存寶寶資料');
-    },
-  });
-
-  const babyCard = new BabyCardView($('#babyCard'), {
-    onSaveNote(text) {
-      model.setCardNote(text);
-      renderCard();
-      backup.toast('已儲存備註');
-    },
-    onPrint() {
-      renderCard(); // 更新「整理於」的時間
-      document.body.classList.add('print-card');
-      window.print();
-    },
-  });
-  window.addEventListener('afterprint', () => document.body.classList.remove('print-card'));
-
-  const record = new RecordView(
-    {
-      when: $('#when'), mlOut: $('#mlOut'), colorPick: $('#colorPick'), colorBtns: $('#colorBtns'),
-      colorSkip: $('#colorSkip'), alert: $('#stoolAlert'),
-      feedButtons: document.querySelectorAll('[data-feed]'),
-      mlButtons: document.querySelectorAll('[data-ml]'),
-      diaperButtons: document.querySelectorAll('[data-diaper]'),
-    },
-    {
-      onFeed(kind) {
-        addEvent({ type: 'feed', kind, ...(kind === 'bottle' ? { ml } : {}) });
-        backup.toast(`已記錄：${FEED[kind]}${kind === 'bottle' ? ` ${ml} ml` : ''}`);
-      },
-      onMlStep(delta) {
-        ml = Math.min(ML.max, Math.max(ML.min, ml + delta));
-        record.setMl(ml);
-      },
-      onDiaper(kind) {
-        record.showAlert(null);
-        if (kind === 'wet') {
-          addEvent({ type: 'diaper', kind });
-          backup.toast('已記錄：濕尿布');
-          return;
-        }
-        pendingDiaper = kind; // 有大便：先問顏色
-        record.showColorPicker(true);
-      },
-      onStoolColor(color) {
-        addEvent({ type: 'diaper', kind: pendingDiaper, ...(color ? { color: color.id } : {}) });
-        backup.toast(`已記錄：${DIAPER[pendingDiaper]}${color ? `（${color.label}）` : ''}`);
-        record.showColorPicker(false);
-        pendingDiaper = null;
-        if (color?.warn) record.showAlert(STOOL_WARNINGS[color.warn], SYMPTOM_PAGE);
-      },
-    },
-    STOOL_COLORS,
-  );
-
-  const today = new TodayView(
-    { stats: $('#todayStats'), since: $('#sinceFeed'), timeline: $('#timeline'), week: $('#week') },
-    {
-      onDelete(id) {
-        model.deleteEvent(id);
-        renderRecords();
-        renderCard();
-      },
-    },
-  );
-
-  const growth = new GrowthView(
-    { form: $('#growthForm'), tabs: $('#chartTabs'), chart: $('#growthChart'), table: $('#growthTable') },
-    {
-      onAdd(values) {
-        if (!model.addGrowth(values)) return backup.toast('至少填一項數值', true);
-        growth.resetForm();
-        renderGrowth();
-        renderCard();
-        backup.toast('已新增生長紀錄');
-      },
-      onMetricChange(m) {
-        metric = m;
-        renderGrowth();
-      },
-      onDelete(id) {
-        model.deleteGrowth(id);
-        renderGrowth();
-        renderCard();
-      },
-    },
-    GROWTH_METRICS,
-  );
-
-  // ---------- 啟動 ----------
-  renderAll();
-  setInterval(renderRecords, 60000); // 每分鐘更新「距上次餵食」
 }

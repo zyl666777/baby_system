@@ -2,7 +2,7 @@
 // 使用者的操作透過 handlers 回報給 Controller。
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { createBaby, partCenter, setSkinColor, SKIN } from './babyMesh.js';
+import { BabyMesh } from './babyMesh.js';
 
 const CAMERA_VIEWS = {
   general: { target: new THREE.Vector3(0, 1.05, 0), pos: new THREE.Vector3(2.6, 2.4, 5.2) },
@@ -10,9 +10,13 @@ const CAMERA_VIEWS = {
 };
 const PREEMIE_SKIN = new THREE.Color(0xeaa49b); // 週數越小，皮膚越紅、越薄
 const DIM = new THREE.Color('#e8e4df');
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export class SceneView {
+  /** 鏡頭移動的緩動曲線（先加速再減速） */
+  static #ease(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
   /**
    * @param {{ viewport: HTMLElement, tooltip: HTMLElement, labels: HTMLElement }} els
    * @param {{ onHover(hit): string|null, onPick(hit), onEmptyClick() }} handlers
@@ -57,7 +61,7 @@ export class SceneView {
 
   // 三個寶寶：一般模式用 main；對比模式用 preemie + term
   #setupBabies() {
-    this.babies = { main: createBaby(), preemie: createBaby({ onesie: 0xf4c7d4 }), term: createBaby() };
+    this.babies = { main: new BabyMesh(), preemie: new BabyMesh({ onesie: 0xf4c7d4 }), term: new BabyMesh() };
     this.holders = {};
     for (const [role, baby] of Object.entries(this.babies)) {
       const holder = new THREE.Group(); // 外層負責位置，內層負責縮放
@@ -99,12 +103,6 @@ export class SceneView {
     });
   }
 
-  #meshes(baby) {
-    const list = [];
-    baby.traverse((o) => o.isMesh && list.push(o));
-    return list;
-  }
-
   get #activeBaby() {
     return this.mode === 'general' ? this.babies.main : this.babies.preemie;
   }
@@ -114,8 +112,8 @@ export class SceneView {
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const targets = this.mode === 'preemie'
-      ? [...this.#meshes(this.babies.preemie), ...this.#meshes(this.babies.term)]
-      : this.#meshes(this.babies.main);
+      ? [...this.babies.preemie.meshes, ...this.babies.term.meshes]
+      : this.babies.main.meshes;
     const hit = this.raycaster.intersectObjects(targets, false)[0];
     return hit ? { part: hit.object.userData.partId, role: hit.object.userData.role } : null;
   }
@@ -154,7 +152,7 @@ export class SceneView {
     const widthRatio = Math.sqrt(weightRatio / lengthRatio);
     this.babies.preemie.scale.set(widthRatio, lengthRatio, widthRatio);
     const redness = Math.min(1, Math.max(0, (37 - weeks) / 13)) * 0.75;
-    setSkinColor(this.babies.preemie, SKIN.clone().lerp(PREEMIE_SKIN, redness));
+    this.babies.preemie.setSkinColor(BabyMesh.SKIN.clone().lerp(PREEMIE_SKIN, redness));
     this.labelEls.preemie.textContent = `早產兒 ${weeks} 週`;
     this.labelEls.term.textContent = `足月 ${termWeeks} 週`;
   }
@@ -198,7 +196,7 @@ export class SceneView {
   focusParts(partIds) {
     const baby = this.#activeBaby;
     const center = new THREE.Vector3();
-    partIds.forEach((p) => center.add(partCenter(baby, p)));
+    partIds.forEach((p) => center.add(baby.partCenter(p)));
     center.divideScalar(partIds.length);
     const distance = partIds.length > 2 ? 4.6 : this.mode === 'preemie' ? 3.6 : 3.2;
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
@@ -226,7 +224,7 @@ export class SceneView {
       if (this.camAnim) {
         const a = this.camAnim;
         a.t = Math.min(1, a.t + dt / 0.8);
-        const k = ease(a.t);
+        const k = SceneView.#ease(a.t);
         this.camera.position.lerpVectors(a.fromPos, a.toPos, k);
         this.controls.target.lerpVectors(a.fromTarget, a.toTarget, k);
         if (a.t >= 1) this.camAnim = null;

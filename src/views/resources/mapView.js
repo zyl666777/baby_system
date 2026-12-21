@@ -23,9 +23,9 @@ export class MapView {
     const pts = [];
     for (const f of facilities) {
       if (typeof f.lat !== 'number' || typeof f.lng !== 'number') continue;
-      const m = L.circleMarker([f.lat, f.lng], style(f.id === selectedId))
+      const m = L.circleMarker([f.lat, f.lng], MapView.#markerStyle(f.id === selectedId))
         // Leaflet 會把字串當 HTML 放進 tooltip，所以改傳文字節點（防 XSS）
-        .bindTooltip(textNode(f.name))
+        .bindTooltip(MapView.#textNode(f.name))
         .on('click', () => this.handlers.onPick(f.id));
       m.addTo(this.layer);
       this.markers.set(f.id, m);
@@ -55,7 +55,7 @@ export class MapView {
   }
 
   highlight(selectedId) {
-    for (const [id, m] of this.markers) m.setStyle(style(id === selectedId));
+    for (const [id, m] of this.markers) m.setStyle(MapView.#markerStyle(id === selectedId));
     const m = this.markers.get(selectedId);
     if (m) {
       m.bringToFront();
@@ -68,20 +68,22 @@ export class MapView {
   resize() {
     this.map.invalidateSize();
   }
-}
 
-function style(active) {
-  return {
-    radius: active ? 10 : 7,
-    color: '#ffffff',
-    weight: 2,
-    fillColor: active ? '#c0392b' : '#3d6fd6',
-    fillOpacity: 0.9,
-  };
-}
+  /** 據點圓點樣式；選取中的放大並改紅色 */
+  static #markerStyle(active) {
+    return {
+      radius: active ? 10 : 7,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: active ? '#c0392b' : '#3d6fd6',
+      fillOpacity: 0.9,
+    };
+  }
 
-function textNode(s) {
-  const span = document.createElement('span');
-  span.textContent = s;
-  return span;
+  /** 純文字節點，避免 Leaflet 把名稱當 HTML */
+  static #textNode(s) {
+    const span = document.createElement('span');
+    span.textContent = s;
+    return span;
+  }
 }

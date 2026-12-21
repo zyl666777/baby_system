@@ -2,11 +2,18 @@
 import { DAY, dayKey } from '../utils/date.js';
 import { GROWTH_METRICS } from '../data/logOptions.js';
 
-const KEY = 'baby-log-v1';
-const empty = () => ({ version: 1, profile: null, events: [], growth: [], cardNote: '' });
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
 export class LogModel {
+  /** localStorage 的鍵；改名會讓舊資料讀不到，不要動 */
+  static STORAGE_KEY = 'baby-log-v1';
+
+  static #empty() {
+    return { version: 1, profile: null, events: [], growth: [], cardNote: '' };
+  }
+
+  static #uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
   /** @param {(msg: string) => void} onSaveError 儲存失敗時通知（例如無痕模式） */
   constructor(onSaveError = () => {}) {
     this.onSaveError = onSaveError;
@@ -16,15 +23,15 @@ export class LogModel {
   // ---------- 儲存 ----------
   #load() {
     try {
-      const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.events)) return { ...empty(), ...d };
+      const d = JSON.parse(localStorage.getItem(LogModel.STORAGE_KEY));
+      if (d && Array.isArray(d.events)) return { ...LogModel.#empty(), ...d };
     } catch { /* 讀不到就用空資料 */ }
-    return empty();
+    return LogModel.#empty();
   }
 
   #save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.data));
+      localStorage.setItem(LogModel.STORAGE_KEY, JSON.stringify(this.data));
     } catch {
       this.onSaveError('無法儲存：瀏覽器可能是無痕模式或儲存空間已滿');
     }
@@ -63,7 +70,7 @@ export class LogModel {
 
   // ---------- 餵食與尿布 ----------
   addEvent(time, ev) {
-    this.data.events.push({ id: uid(), t: time.toISOString(), ...ev });
+    this.data.events.push({ id: LogModel.#uid(), t: time.toISOString(), ...ev });
     this.data.events.sort((a, b) => a.t.localeCompare(b.t));
     this.#save();
   }
@@ -111,7 +118,7 @@ export class LogModel {
   // ---------- 生長紀錄 ----------
   /** 新增一筆；全部空白時回傳 false */
   addGrowth({ date, ...values }) {
-    const rec = { id: uid(), date };
+    const rec = { id: LogModel.#uid(), date };
     for (const k of Object.keys(GROWTH_METRICS)) if (values[k] !== '' && values[k] != null) rec[k] = Number(values[k]);
     if (rec.weight == null && rec.length == null && rec.head == null) return false;
     this.data.growth.push(rec);
@@ -189,7 +196,7 @@ export class LogModel {
   }
 
   clear() {
-    this.data = empty();
+    this.data = LogModel.#empty();
     this.#save();
   }
 }

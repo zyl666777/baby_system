@@ -1,7 +1,9 @@
 // View：「分享衛教知識」對話框。樣式沿用回報對話框（feedback.css）。
 import { el } from '../../utils/dom.js';
-import { ROLES, LIMITS } from '../../models/knowledgeModel.js';
+import { KnowledgeModel } from '../../models/knowledgeModel.js';
 import './feedback.css';
+
+const { ROLES, LIMITS } = KnowledgeModel;
 
 export class KnowledgeView {
   /** @param {{ onSubmit(values): void }} handlers */

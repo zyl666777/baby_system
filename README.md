@@ -8,6 +8,44 @@
 - **育兒資源**（`resources.html`）：選縣市看中央與縣市補助、補助試算、公共托育地圖與清單。
 - **早產兒對比**：早產兒和足月寶寶並排，拉動出生週數（24–36 週）比較身長、體重、頭圍；點早產兒身上的部位看早產兒常見問題。
 
+## 技術重點
+
+線上版：https://zyl666777.github.io/baby_system/
+
+| 症狀 3D 圖解 | 寶寶紀錄 | 育兒資源（托育地圖） |
+| --- | --- | --- |
+| ![症狀 3D 圖解](docs/screenshots/home.png) | ![寶寶紀錄](docs/screenshots/log.png) | ![育兒資源](docs/screenshots/resources.png) |
+
+**JavaScript**
+- 原生 ES Modules，不用前端框架；Vite 打包三個頁面（`index.html`、`log.html`、`resources.html`）
+- ES class 寫的 MVC：每個頁面一個 Controller 類別，接 Model 類別和 View 類別（見下方「架構」）
+- Three.js：用基本形狀拼出的 3D 寶寶（`BabyMesh extends THREE.Group`）、Raycaster 點選部位、鏡頭緩動、早產兒與足月寶寶並排縮放比較
+- Leaflet 地圖：依縣市切換、據點圓點與縣市數量泡泡；tooltip 一律用文字節點（防 XSS）
+- 上下跑馬燈用 CSS 動畫捲動，系統開啟「減少動態效果」時改為靜止
+- 寶寶紀錄存在 `localStorage`，可匯出／匯入 JSON 備份；嬰兒紀錄卡有專用列印樣式，可列印或存成 PDF
+- 畫面一律用 `el()` 建立 DOM、文字走 `textContent`，不用 `innerHTML` 拼接使用者資料
+
+**物件導向**
+- 前端：Model（`LogModel`、`SymptomModel`、`ResourceModel`、`FeedbackModel`、`KnowledgeModel`）、View、Controller 都是 class；用 `#private` 欄位與方法封裝狀態，`static` 放驗證規則與純函式（例如 `ResourceModel.estimate()`），getter 提供唯讀狀態
+- 繼承：`FeedbackModel`、`KnowledgeModel` 繼承共用的 `ApiClient`（GET／POST 與錯誤處理）；`BabyMesh` 繼承 `THREE.Group`
+- 後端 Spring Boot 分成 Controller／Service／Repository 三層；`ContentClassifier` 介面搭配 `OnnxContentClassifier` 實作，Service 只依賴介面（介面＋多型）
+- JPA Entity（`Symptom`、`Feedback`、`KnowledgeArticle` 等），用 `@Version` 做樂觀鎖，避免兩位管理員同時修改互相覆蓋
+
+**CSS**
+- 衛教風格的柔和配色（綠、藍、米白），不用紅色警示色；主要顏色用 CSS 變數（`--bg`、`--accent` 等）
+- 卡片版面用 CSS Grid（`auto-fit` + `minmax`），手機寬度改為單欄
+- 下方跑馬燈固定在視窗底部（`position: fixed`）
+- 嬰兒紀錄卡的 `@media print`：列印時只印紀錄卡
+
+**SQL／後端**
+- Flyway 版本化遷移 `V1`–`V5`（資料表、種子資料、回報、衛教知識、AI 分類欄位）
+- 內容審閱流程：`DRAFT` → `PUBLISHED` → `ARCHIVED`，前台只顯示已發布內容
+- 公開 API 有頻率限制（依 IP 雜湊：回報 10 分鐘 5 次、投稿 1 小時 3 次）與蜜罐欄位
+- Spring Security：管理後台用表單登入、需要 ADMIN 角色；後台修改資料要 CSRF token；未列出的路徑預設拒絕
+
+**資料**
+- 全國 530 筆公設民營托嬰中心與社區公共托育家園（衛福部名冊），用 `scripts/childcare-csv-to-json.mjs` 從 CSV 轉成 JSON，並用 OpenStreetMap 補座標
+
 ## 執行
 
 1. 安裝 [Node.js](https://nodejs.org/)（LTS 版）
@@ -31,30 +69,33 @@ src/
 │   ├── growth.js          各週數出生時的身長、體重、頭圍（約略值，參考 Fenton 曲線）
 │   ├── logOptions.js      紀錄頁的選項：餵食、尿布、大便顏色、提醒文字
 │   └── policies.js        中央補助規則、22 縣市生育獎勵、托育查詢連結（都附來源與查證日期）
-├── models/                Model：狀態與規則，不碰 DOM
-│   ├── symptomModel.js    讀取症狀（本機或 API）、篩選、選取、早產兒對比計算
-│   ├── logModel.js        紀錄的 localStorage 存取、統計、生長資料、備份
-│   ├── resourceModel.js   補助試算 estimate()、縣市切換、托育據點篩選
-│   └── feedbackModel.js   回報的驗證規則、送出方式
-├── views/                 View：只負責畫面，操作透過 handlers 回報
-│   ├── babyMesh.js        用基本形狀拼出寶寶（之後可換成 .glb）
+├── models/                Model 類別：狀態與規則，不碰 DOM
+│   ├── apiClient.js       ApiClient：和後端溝通的基底類別（GET／POST、錯誤處理）
+│   ├── symptomModel.js    SymptomModel：讀取症狀（本機或 API）、篩選、選取、早產兒對比計算
+│   ├── logModel.js        LogModel：紀錄的 localStorage 存取、統計、生長資料、備份
+│   ├── resourceModel.js   ResourceModel：補助試算 estimate()、縣市切換、托育據點篩選
+│   ├── feedbackModel.js   FeedbackModel extends ApiClient：回報的驗證規則、送出方式
+│   └── knowledgeModel.js  KnowledgeModel extends ApiClient：衛教知識讀取與投稿
+├── views/                 View 類別：只負責畫面，操作透過 handlers 回報
+│   ├── babyMesh.js        BabyMesh extends THREE.Group：用基本形狀拼出寶寶（之後可換成 .glb）
 │   ├── sceneView.js       Three.js 場景、鏡頭、點選偵測、上色
 │   ├── listView.js        症狀篩選與清單
 │   ├── panelView.js       右側說明面板
 │   ├── compareView.js     模式切換、早產兒對比卡
 │   ├── log/               紀錄頁的各區塊（寶寶資料、快速紀錄、今天、生長、備份）
 │   ├── resources/         育兒資源頁：政策表、試算、Leaflet 地圖、據點清單
-│   └── shared/            共用元件：「回報資訊錯誤」對話框、頁首「緊急情況請撥 119」跑馬燈
-├── controllers/           Controller：接收操作 → 更新 Model → 叫 View 重畫
-│   ├── symptomController.js
-│   ├── logController.js
-│   ├── resourceController.js
-│   └── feedbackController.js  回報功能，症狀頁和育兒資源頁共用
-└── utils/                 共用工具（建立 DOM 元素、日期格式）
+│   └── shared/            共用元件：「回報資訊錯誤」與「分享衛教知識」對話框、InfoTicker 上下跑馬燈
+├── controllers/           Controller 類別：接收操作 → 更新 Model → 叫 View 重畫
+│   ├── symptomController.js   SymptomController
+│   ├── logController.js       LogController
+│   ├── resourceController.js  ResourceController
+│   ├── feedbackController.js  FeedbackController：回報功能，症狀頁和育兒資源頁共用
+│   └── knowledgeController.js KnowledgeController：衛教知識（有後端時開放投稿）
+└── utils/                 共用小工具函式（建立 DOM 元素 el()、日期格式）
 ```
 
 資料流向：使用者操作 → View 回報給 Controller → Controller 更新 Model → Controller 用 Model 的資料叫 View 重畫。
-View 和 Model 互相不知道對方，要換畫面（例如改用 React）或換資料來源（例如改接 API）時只需要改其中一邊。
+View 只從 Controller 接收要畫的資料，從不修改 Model 的狀態（少數 View 會直接讀 Model 的 static 常數，例如回報類別、地圖連結），要換畫面（例如改用 React）或換資料來源（例如改接 API）時只需要改其中一邊。
 
 | 其他檔案 | 用途 |
 | --- | --- |

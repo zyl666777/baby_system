@@ -5,21 +5,23 @@ import { sizeAt, pretermCategory, FULL_TERM_WEEKS } from '../data/growth.js';
 const SELECT_COLOR = '#5b8def';
 const SYMPTOM_COLOR = '#3fa594'; // 選了症狀時相關部位的顏色（衛教用柔和綠，不代表嚴重程度）
 
-/** 讀取症狀：設定 VITE_API_URL 就讀 Spring Boot 後端，沒設定或失敗就用本機資料 */
-export async function loadSymptoms() {
-  const base = import.meta.env.VITE_API_URL;
-  if (!base) return localSymptoms;
-  try {
-    const res = await fetch(`${base}/api/symptoms`);
-    if (!res.ok) throw new Error(res.status);
-    return await res.json();
-  } catch (e) {
-    console.warn('讀取後端失敗，改用本機資料', e);
-    return localSymptoms;
-  }
-}
-
 export class SymptomModel {
+  /** 就醫提醒（症狀說明下方的固定段落） */
+  static CARE_NOTE = CARE_NOTE;
+
+  /** 讀取症狀：設定 VITE_API_URL 就讀 Spring Boot 後端，沒設定或失敗就用本機資料 */
+  static async load(base = import.meta.env.VITE_API_URL) {
+    if (!base) return localSymptoms;
+    try {
+      const res = await fetch(`${base}/api/symptoms`);
+      if (!res.ok) throw new Error(res.status);
+      return await res.json();
+    } catch (e) {
+      console.warn('讀取後端失敗，改用本機資料', e);
+      return localSymptoms;
+    }
+  }
+
   constructor(symptoms) {
     this.symptoms = symptoms;
     this.mode = 'general'; // general | preemie
@@ -112,7 +114,4 @@ export class SymptomModel {
     this.hoverPart = part;
     return true;
   }
-
 }
-
-export { CARE_NOTE };

@@ -4,20 +4,54 @@ import { el } from '../../utils/dom.js';
 import { TOP, BOTTOM } from '../../data/tickerItems.js';
 import './infoTicker.css';
 
-const REPEAT = 2; // 一組文字重複幾次，要夠寬才能填滿大螢幕
+export class InfoTicker {
+  /** 一組文字重複幾次，要夠寬才能填滿大螢幕 */
+  static REPEAT = 2;
 
-function ticker({ label, items }, position) {
-  const group = () => el('div', { class: 'ticker-group' },
-    ...Array.from({ length: REPEAT }, () => items).flat().map((t) => el('span', {}, t)));
-  return el('div', { class: `ticker ticker-${position}`, role: 'note', 'aria-label': `${label}：${items.join('；')}` },
-    el('strong', { class: 'ticker-label', 'aria-hidden': 'true' }, label),
-    el('div', { class: 'ticker-window', 'aria-hidden': 'true' },
-      // 兩組一模一樣的文字接在一起，捲到一半時剛好無縫接回開頭；螢幕閱讀器只念 aria-label 一次
-      el('div', { class: 'ticker-track', style: { '--dur': `${items.length * 9}s` } }, group(), group())));
-}
+  #label;
+  #items;
+  #position;
 
-export function mountTickers() {
-  document.body.prepend(ticker(TOP, 'top'));
-  document.body.append(ticker(BOTTOM, 'bottom'));
-  document.body.classList.add('has-ticker');
+  /**
+   * @param {{ label: string, items: string[] }} content
+   * @param {'top'|'bottom'} position
+   */
+  constructor({ label, items }, position) {
+    this.#label = label;
+    this.#items = items;
+    this.#position = position;
+    this.element = this.#build();
+  }
+
+  /** 捲動一圈的時間，則數越多越久 */
+  get duration() {
+    return `${this.#items.length * 9}s`;
+  }
+
+  /** 上方插在 body 最前面，下方接在最後面 */
+  mount(parent = document.body) {
+    if (this.#position === 'top') parent.prepend(this.element);
+    else parent.append(this.element);
+    return this;
+  }
+
+  /** 在目前頁面放上、下兩條跑馬燈 */
+  static mountAll() {
+    new InfoTicker(TOP, 'top').mount();
+    new InfoTicker(BOTTOM, 'bottom').mount();
+    document.body.classList.add('has-ticker');
+  }
+
+  #group() {
+    return el('div', { class: 'ticker-group' },
+      ...Array.from({ length: InfoTicker.REPEAT }, () => this.#items).flat().map((t) => el('span', {}, t)));
+  }
+
+  #build() {
+    return el('div', { class: `ticker ticker-${this.#position}`, role: 'note', 'aria-label': `${this.#label}：${this.#items.join('；')}` },
+      el('strong', { class: 'ticker-label', 'aria-hidden': 'true' }, this.#label),
+      el('div', { class: 'ticker-window', 'aria-hidden': 'true' },
+        // 兩組一模一樣的文字接在一起，捲到一半時剛好無縫接回開頭；螢幕閱讀器只念 aria-label 一次
+        el('div', { class: 'ticker-track', style: { '--dur': this.duration } }, this.#group(), this.#group())));
+  }
 }

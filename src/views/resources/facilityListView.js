@@ -1,6 +1,6 @@
 // View：托育據點清單、搜尋框、資料來源說明
 import { el } from '../../utils/dom.js';
-import { mapsLink } from '../../models/resourceModel.js';
+import { ResourceModel } from '../../models/resourceModel.js';
 
 export class FacilityListView {
   /** @param {{ list: HTMLElement, search: HTMLInputElement, meta: HTMLElement, links: HTMLElement }} nodes */
@@ -52,7 +52,7 @@ export class FacilityListView {
               : el('span', { class: 'tag tiny' }, '尚無座標'),
           ),
           el('div', { class: 'facility-actions small' },
-            el('a', { href: mapsLink(f.address), target: '_blank', rel: 'noopener' }, '在 Google 地圖開啟 ↗'),
+            el('a', { href: ResourceModel.mapsLink(f.address), target: '_blank', rel: 'noopener' }, '在 Google 地圖開啟 ↗'),
             f.phone ? el('a', { href: `tel:${f.phone.replace(/[^\d+#]/g, '')}` }, f.phone) : null,
             el('button', { type: 'button', class: 'report-link', onclick: () => this.handlers.onReport(f) }, '資料有誤'),
           ),

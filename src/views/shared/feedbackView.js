@@ -1,7 +1,9 @@
 // View：「回報資訊錯誤」對話框。兩個頁面共用，第一次打開時才建立。
 import { el } from '../../utils/dom.js';
-import { CATEGORIES, LIMITS } from '../../models/feedbackModel.js';
+import { FeedbackModel } from '../../models/feedbackModel.js';
 import './feedback.css';
+
+const { CATEGORIES, LIMITS } = FeedbackModel;
 
 export class FeedbackView {
   /** @param {{ onSubmit(values): void, onCopy(values): void }} handlers */

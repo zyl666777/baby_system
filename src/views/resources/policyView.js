@@ -1,9 +1,12 @@
 // View：中央政策表、縣市選單、縣市生育獎勵卡
 import { el } from '../../utils/dom.js';
 
-export const money = (n) => (n == null ? '待查' : `${n.toLocaleString('zh-TW')} 元`);
-
 export class PolicyView {
+  /** 金額顯示：null 代表資料不明確 */
+  static money(n) {
+    return n == null ? '待查' : `${n.toLocaleString('zh-TW')} 元`;
+  }
+
   /** @param {{ central: HTMLElement, select: HTMLSelectElement, county: HTMLElement }} nodes */
   constructor(nodes, handlers) {
     this.nodes = nodes;
@@ -22,7 +25,7 @@ export class PolicyView {
           el('tbody', {}, ...rows),
         ),
       ),
-      sourceLine(central.source, true),
+      PolicyView.#sourceLine(central.source, true),
       el('button', { type: 'button', class: 'report-link', onclick: () => this.handlers.onReport({ code: 'central', name: '中央補助' }) },
         '金額或規定有誤？回報給我們'),
     );
@@ -47,12 +50,12 @@ export class PolicyView {
       ),
       el('p', { class: 'muted small' }, '縣市另外加發，與中央的 10 萬元分開計算。'),
       el('div', { class: 'bonus-grid' },
-        bonusCell('第 1 胎', b.first),
-        bonusCell('第 2 胎', b.second),
-        bonusCell('第 3 胎以上', b.third),
+        PolicyView.#bonusCell('第 1 胎', b.first),
+        PolicyView.#bonusCell('第 2 胎', b.second),
+        PolicyView.#bonusCell('第 3 胎以上', b.third),
       ),
       county.note ? el('p', { class: 'small' }, `備註：${county.note}`) : null,
-      sourceLine(source, source.verified),
+      PolicyView.#sourceLine(source, source.verified),
       el('p', { class: 'small' },
         el('a', { href: `https://www.google.com/search?q=${encodeURIComponent(`${county.name} 生育津貼 政府`)}`, target: '_blank', rel: 'noopener' },
           `搜尋${county.name}政府公告 ↗`),
@@ -62,16 +65,16 @@ export class PolicyView {
       ),
     ].filter(Boolean)); // replaceChildren 會把 null 印成文字，先濾掉
   }
-}
 
-function bonusCell(label, amount) {
-  return el('div', { class: 'bonus' }, el('span', { class: 'muted small' }, label), el('strong', {}, money(amount)));
-}
+  static #bonusCell(label, amount) {
+    return el('div', { class: 'bonus' }, el('span', { class: 'muted small' }, label), el('strong', {}, PolicyView.money(amount)));
+  }
 
-function sourceLine(src, official) {
-  return el('p', { class: 'source small muted' },
-    `${official ? '來源' : '參考來源'}：`,
-    el('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title),
-    `（${src.checkedAt} 查證）。實際以主管機關公告為準。`,
-  );
+  static #sourceLine(src, official) {
+    return el('p', { class: 'source small muted' },
+      `${official ? '來源' : '參考來源'}：`,
+      el('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title),
+      `（${src.checkedAt} 查證）。實際以主管機關公告為準。`,
+    );
+  }
 }
