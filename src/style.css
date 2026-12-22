@@ -140,6 +140,10 @@ ul { padding-left: 1.2em; line-height: 1.7; }
 .care-note p { margin: 4px 0 8px; }
 .symptom .chev { color: var(--muted); font-size: 1.1rem; }
 
+.home-link { align-self: flex-start; display: inline-block; padding: 4px 0; margin-bottom: 4px; font-size: 0.85rem; color: #25665f; text-decoration: none; }
+.home-link:hover { text-decoration: underline; }
+.home-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* 標題與導覽列：標題自己一行，下面三個連結並排 */
 .sidebar h1 { font-size: 1.5rem; line-height: 1.3; letter-spacing: 0.02em; margin: 0 0 12px; }
 .site-nav { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }

@@ -11,7 +11,7 @@ import { BackupView } from '../views/log/backupView.js';
 import { BabyCardView } from '../views/log/babyCardView.js';
 import { ReportView } from '../views/log/reportView.js';
 
-const SYMPTOM_PAGE = './index.html';
+const SYMPTOM_PAGE = './symptoms.html';
 
 export class LogController {
   // 介面暫存狀態（不需要存檔的部分）

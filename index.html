@@ -1,65 +1,89 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>寶寶症狀 3D 圖解</title>
-    <link rel="stylesheet" href="/src/style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <aside class="sidebar">
-        <header>
-          <h1>寶寶症狀 3D 圖解</h1>
-          <nav class="site-nav" aria-label="其他頁面">
-            <a href="./log.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" /><path d="M9 2.5v3M15 2.5v3M8.5 11h7M8.5 15.5h4.5" /></svg>
-              寶寶紀錄
-            </a>
-            <a href="./resources.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14" /></svg>
-              衛教資源
-            </a>
-            <a href="./rop.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
-              ROP 眼球範例圖
-            </a>
-          </nav>
-          <div class="modes" role="tablist" aria-label="檢視模式">
-            <button type="button" class="mode on" data-mode="general" role="tab" aria-selected="true">一般症狀</button>
-            <button type="button" class="mode" data-mode="preemie" role="tab" aria-selected="false">早產兒對比</button>
-          </div>
-          <p class="muted" id="modeHint">點寶寶身上的部位，或從下方清單選一個症狀。</p>
-        </header>
-        <ul class="symptom-list" id="symptomList"></ul>
-        <p class="disclaimer">
-          本頁為衛教示範，內容僅供參考，不能取代醫師診斷。請依照醫囑與護理師的出院衛教照護寶寶，依情況就醫。
-        </p>
-      </aside>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>寶寶症狀 3D 圖解</title>
+<meta name="description" content="給新手爸媽與早產兒家庭的衛教網站，用 3D 寶寶說明常見症狀：這是什麼、可能看到什麼、平常怎麼照護。" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="/src/home.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header><div class="wrap">
+  <a class="brand" href="#main">寶寶症狀 3D 圖解</a>
+  <nav aria-label="主選單"><a href="#use">有哪些內容</a><a href="#who">誰在維護</a><a href="#talk">聯絡我們</a></nav>
+</div></header>
 
-      <main class="stage">
-        <div id="viewport"></div>
-        <div id="labels" class="labels"></div>
-        <div id="tooltip" class="tooltip" hidden></div>
-
-        <section id="compare" class="compare" hidden>
-          <label class="weeks">
-            <span>早產兒出生週數 <strong id="weeksOut">28 週</strong> <em id="weeksCat"></em></span>
-            <input type="range" id="weeks" min="24" max="36" step="1" value="28" />
-          </label>
-          <table class="stats">
-            <thead><tr><th></th><th>早產兒</th><th>足月</th><th>約為足月的</th></tr></thead>
-            <tbody id="statsBody"></tbody>
-          </table>
-          <p class="note">數值為出生時的約略中位數，參考 Fenton 早產兒生長曲線，每個寶寶都不一樣。</p>
-        </section>
-
-        <button id="resetView" class="reset" type="button">重設視角</button>
-      </main>
-
-      <section id="panel" class="panel"></section>
+<main id="main">
+<section class="wrap hero">
+  <div>
+    <h1><span>寶寶哪裡不舒服，</span><span>就點哪裡。</span></h1>
+    <p class="lead">我們是給新手爸媽與早產兒家庭的衛教網站，用 3D 寶寶說明常見症狀：這是什麼、可能看到什麼、平常怎麼照護。</p>
+    <div class="acts"><a class="btn" href="./symptoms.html">打開 3D 圖解</a><a class="btn line" href="#talk">留言給我們</a></div>
+  </div>
+  <figure class="fig">
+    <div class="stage">
+      <img src="/src/assets/baby.webp" width="570" height="1040" alt="坐著的 3D 寶寶模型，穿藍色上衣和白色尿布">
+      <svg viewBox="0 0 900 1040" aria-hidden="true" id="lines"></svg>
+      <div class="parts" id="parts" role="group" aria-label="選擇寶寶的部位"></div>
     </div>
+    <figcaption aria-live="polite" id="cap"></figcaption>
+  </figure>
+</section>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<section class="use" id="use"><div class="wrap">
+  <h2><span>什麼時候</span><span>會用到</span></h2>
+  <ul>
+    <li><h3>餵完奶又吐了，想知道該觀察什麼</h3><p>在症狀圖解點肚子，看可能出現的徵兆與居家照護。也能切換成早產兒，和足月寶寶對照。</p><a href="./symptoms.html">看症狀圖解</a></li>
+    <li><h3>回診時被問到一天喝幾次、換幾片尿布</h3><p>在寶寶紀錄記下餵食、尿布、體重、身長和頭圍。資料只存在你這台裝置的瀏覽器。</p><a href="./log.html">開始記錄</a></li>
+    <li><h3>想找附近的托育，也想知道能領哪些補助</h3><p>在衛教資源選你住的縣市，看當地衛生單位、補助試算和公共托育地圖。</p><a href="./resources.html">查衛教資源</a></li>
+    <li><h3>醫師說早產的寶寶要定期檢查眼底</h3><p>用 3D 眼球看早產兒視網膜病變（ROP）：血管怎麼長、哪裡會出問題。</p><a href="./rop.html">看 ROP 眼球</a></li>
+  </ul>
+</div></section>
+
+<section class="limit"><div class="wrap">
+  <h2><span>我們做衛教，</span><span>不做診斷。</span></h2>
+  <div><p>網站內容幫你看懂名詞、知道可以觀察什麼，不會判斷你的寶寶得了什麼病。</p>
+  <p>請依照醫囑與護理師的出院衛教照護寶寶，依情況就醫。對寶寶的狀況有疑問時，請諮詢醫師或護理師。</p></div>
+</div></section>
+
+<!-- 參考來源與更新紀錄取自網站現有資料檔（childcare.json、policies.js、healthResources.js、sources.csv），資料更新時請一併修改 -->
+<section class="who" id="who"><div class="wrap">
+  <h2><span>誰在整理</span></h2>
+  <dl>
+    <div><dt>製作</dt><dd>地方資源整合</dd></div>
+    <div><dt>參考來源</dt><dd><h3>症狀與早產兒</h3><ul class="src"><li><a href="https://mohw.gov.tw/cp-16-67954-1.html">兒童健康手冊</a><span class="note">國民健康署</span></li><li><a href="https://www.mohw.gov.tw/fp-3796-42771-1.html">寶寶便便顏色告訴您的事</a><span class="note">國民健康署</span></li><li><a href="https://www.healthychildren.org/English/health-issues/conditions/fever/pages/When-to-Call-the-Pediatrician.aspx">Fever: When to Call the Pediatrician</a><span class="note">美國兒科醫學會</span></li><li><a href="https://www.tmuh.org.tw/UploadFile/files/063%E6%97%A9%E7%94%A2%E5%85%92.pdf">早產兒（疾病介紹）</a><span class="note">臺北醫學大學附設醫院新生兒加護病房</span></li><li><a href="https://epaper.ntuh.gov.tw/health/202211/PDF/%E8%AA%8D%E8%AD%98%E6%97%A9%E7%94%A2%E5%85%92%E8%A6%96%E7%B6%B2%E8%86%9C%E7%97%85%E8%AE%8A.pdf">認識早產兒視網膜病變</a><span class="note">臺大醫院健康電子報</span></li><li><a href="https://doi.org/10.1186/1471-2431-13-59">Fenton 早產兒生長曲線</a><span class="note">BMC Pediatrics，2013</span></li></ul><h3>補助與托育</h3><ul class="src"><li><a href="https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/1edab400-96b1-479d-919d-8ee14340fd26">0–6 歲國家一起養 2.0</a><span class="note">行政院</span></li><li><a href="https://www.mohw.gov.tw/dl-101441-481ee16b-f55f-478d-8c6f-20da5e67b405.html">公設民營托嬰中心及社區公共托育家園名冊</a><span class="note">衛福部社會及家庭署</span></li><li><a href="https://www.yannigo.com/zt/yannigo/blog-detail/pregnancy/maternity-benefits/maternity-allowance/">22 縣市生育補助整理</a><span class="note">亞尼活力，民間整理，尚未逐一對照縣市公告</span></li></ul></dd></div>
+    <div><dt>最近更新</dt><dd><p class="note" id="checked" hidden></p><ul class="log" id="log"><li><time datetime="2026-12-15">2026-12-15</time><span>新增全國公共托育名冊 530 筆，名冊資料日期為 2025-12-31</span></li><li><time datetime="2026-12-15">2026-12-15</time><span>整理全國衛教網站與各縣市衛生局連結</span></li><li><time datetime="2026-11-09">2026-11-09</time><span>查閱中央補助與縣市生育獎勵</span></li><li><time datetime="2026-11-02">2026-11-02</time><span>查閱症狀與早產兒的參考來源</span></li></ul></dd></div>
+  </dl>
+</div></section>
+
+<section class="talk" id="talk"><div class="wrap">
+  <div>
+    <h2><span>即時資訊</span></h2>
+    <p class="lead">寫下來給我們。這裡不提供醫療諮詢，請不要填寶寶的姓名、病歷號等個人資料。</p>
+  </div>
+  <form id="form" novalidate>
+    <fieldset><legend>想談什麼</legend><div class="pick">
+      <label><input type="radio" name="topic" id="t1" value="fix" checked>內容有誤或過期</label>
+      <label><input type="radio" name="topic" id="t2" value="work">審閱或合作</label>
+      <label><input type="radio" name="topic" id="t3" value="other">其他</label></div></fieldset>
+    <div class="f"><label for="email">你的 Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="100" aria-describedby="email-e"><p class="err" id="email-e"></p></div>
+    <div class="f"><label for="message">留言</label><textarea id="message" name="message" maxlength="1000" aria-describedby="message-e message-h"></textarea>
+      <p class="err" id="message-e"></p><div class="row note"><span id="message-h">內容有誤的話，請附上是哪個症狀或哪一頁。</span><span id="count">0／1000</span></div></div>
+    <div class="trap" aria-hidden="true"><label>網站<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div><button class="btn" id="send" type="submit">送出留言</button></div>
+    <div id="status" role="status" tabindex="-1" hidden></div>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <strong>寶寶症狀 3D 圖解</strong>
+  <nav aria-label="網站頁面"><a href="./symptoms.html">症狀圖解</a><a href="./log.html">寶寶紀錄</a><a href="./resources.html">衛教資源</a><a href="./rop.html">ROP 眼球</a></nav>
+  <p class="note">內容僅供參考，不能取代醫師診斷。</p>
+</div></footer>
+<script type="module" src="/src/home.js"></script>
+</body>
 </html>

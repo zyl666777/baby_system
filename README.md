@@ -2,7 +2,8 @@
 
 用 Three.js 做的互動雛形：
 
-- **一般症狀**：點寶寶身上的部位或從清單選症狀，會標示相關部位，並顯示衛教：相關部位、可能看到的徵兆、居家照護。網站不替家長判斷何時就醫，統一寫「依情況就醫，請依照醫囑與護理師的出院衛教照護寶寶」（文字在 `data/symptoms.js` 的 `CARE_NOTE`）。
+- **形象首頁**（`index.html`）：說明網站是什麼、資料來源與最近更新，留言會送到後端，在管理後台的回報列表處理。
+- **一般症狀**（`symptoms.html`）：點寶寶身上的部位或從清單選症狀，會標示相關部位，並顯示衛教：相關部位、可能看到的徵兆、居家照護。網站不替家長判斷何時就醫，統一寫「依情況就醫，請依照醫囑與護理師的出院衛教照護寶寶」（文字在 `data/symptoms.js` 的 `CARE_NOTE`）。
 - **回報資訊錯誤**：每個症狀、補助金額、托育據點旁都有回報連結，可以送到後端資料庫，或改用 Google 表單／LINE。
 - **寶寶紀錄**（`log.html`）：餵食、尿布、大便顏色、生長紀錄與趨勢圖，資料只存在瀏覽器，可匯出匯入備份。
 - **育兒資源**（`resources.html`）：選縣市看中央與縣市補助、補助試算、公共托育地圖與清單。
@@ -17,7 +18,7 @@
 | ![症狀 3D 圖解](docs/screenshots/home.png) | ![寶寶紀錄](docs/screenshots/log.png) | ![育兒資源](docs/screenshots/resources.png) |
 
 **JavaScript**
-- 原生 ES Modules，不用前端框架；Vite 打包三個頁面（`index.html`、`log.html`、`resources.html`）
+- 原生 ES Modules，不用前端框架；Vite 打包五個頁面（`index.html`、`symptoms.html`、`log.html`、`resources.html`、`rop.html`）
 - ES class 寫的 MVC：每個頁面一個 Controller 類別，接 Model 類別和 View 類別（見下方「架構」）
 - Three.js：用基本形狀拼出的 3D 寶寶（`BabyMesh extends THREE.Group`）、Raycaster 點選部位、鏡頭緩動、早產兒與足月寶寶並排縮放比較
 - Leaflet 地圖：依縣市切換、據點圓點與縣市數量泡泡；tooltip 一律用文字節點（防 XSS）
@@ -63,7 +64,7 @@ npm run dev
 
 ```
 src/
-├── main.js、log.js、resources.js  進入點：只負責啟動 Controller
+├── home.js、main.js、log.js、resources.js、rop.js  進入點：只負責啟動 Controller
 ├── data/                  靜態資料
 │   ├── symptoms.js        部位、症狀衛教（一般＋早產兒）、依情況就醫的固定說明
 │   ├── growth.js          各週數出生時的身長、體重、頭圍（約略值，參考 Fenton 曲線）
@@ -99,7 +100,7 @@ View 只從 Controller 接收要畫的資料，從不修改 Model 的狀態（�
 
 | 其他檔案 | 用途 |
 | --- | --- |
-| `index.html`、`log.html`、`resources.html` | 三個頁面的 HTML |
+| `index.html`、`symptoms.html`、`log.html`、`resources.html`、`rop.html` | 五個頁面的 HTML |
 | `src/style.css`、`src/log.css`、`src/resources.css` | 樣式，含手機版 |
 | `public/data/childcare.json` | 托育據點資料（打包時原樣複製） |
 | `scripts/childcare-csv-to-json.mjs` | 把官方名冊 CSV 轉成上面的 JSON |
