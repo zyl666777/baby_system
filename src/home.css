@@ -4,7 +4,6 @@
   --paper:#F6F4EF;--ink:#171717;--clay:#B84A39;--clay-dark:#96382A;--soft:#5A554E;--line:#CFC9BD;--field:#8A8378;
   --title:clamp(2.125rem,1.45rem + 2.7vw,3.5rem);--body:1.0625rem;--note:.875rem}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--body)/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1,h2{margin:0;font-size:var(--title);font-weight:900;line-height:1.22;text-wrap:balance}
 h1 span,h2 span{display:inline-block}
@@ -12,17 +11,27 @@ h3{margin:0;text-wrap:balance;font-size:var(--body);font-weight:700}
 p{margin:0}
 a{color:inherit;text-underline-offset:.25em}
 .note{font-size:var(--note);line-height:1.65;color:var(--soft)}
-.wrap{max-width:1240px;margin-inline:auto;padding-inline:20px}
 :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+h1:focus,h2:focus{outline:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:9}
 
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-.brand{font-weight:900;text-decoration:none;padding-block:10px}
-nav{display:flex;gap:28px}
-nav a{text-decoration:none;padding-block:10px}
-nav a:hover{text-decoration:underline}
-nav a:not(:last-child){display:none}
-nav a:last-child{color:var(--clay);font-weight:700}
+/* 目錄：手機在最上面排成格子，電腦固定在左側 */
+.side{background:var(--ink);color:var(--paper);padding:12px 20px 16px}
+.side a{text-decoration:none}
+.side :focus-visible,footer :focus-visible{outline-color:var(--paper)}
+.brand{display:inline-block;font-weight:900;padding-block:10px}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
+.menu a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 4px;border-radius:2px}
+.menu a:hover{text-decoration:underline;text-underline-offset:.3em}
+.menu a[aria-current]{background:var(--clay);color:#fff;font-weight:700}
+.side .tools,.side .note{display:none}
+
+/* 一次只顯示一個區塊：網址的 # 指到哪個就顯示哪個，沒有就顯示首頁。舊瀏覽器不支援 :has 時照樣全部列出 */
+main>section{padding:36px 20px 48px;scroll-margin-top:100vh}
+@supports selector(:has(a)){
+  main>section:not(:target){display:none}
+  main:not(:has(>section:target))>#home{display:grid}
+}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 24px;border:2px solid var(--clay);border-radius:2px;background:var(--clay);color:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--clay-dark);border-color:var(--clay-dark)}
@@ -31,7 +40,7 @@ nav a:last-child{color:var(--clay);font-weight:700}
 .btn.line{background:none;color:var(--ink);border-color:var(--ink)}
 .btn.line:hover{background:var(--ink);color:var(--paper)}
 
-.hero{padding-block:20px 48px;display:grid;gap:28px}
+.hero{display:grid;gap:28px}
 .hero .lead{margin-top:16px;max-width:32em}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .fig{margin:0;width:100%;max-width:440px;margin-inline:auto}
@@ -48,19 +57,14 @@ nav a:last-child{color:var(--clay);font-weight:700}
 figcaption{border-top:1px solid var(--ink);padding-top:12px;margin-top:12px;min-height:7.6em}
 figcaption a{display:inline-block;padding-block:8px;color:var(--clay);font-weight:700}
 
-.use{padding-block:56px}
-.use h2{margin-bottom:28px}
+section>h2{margin-bottom:28px}
 .use ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .use li{padding-block:22px;border-bottom:1px solid var(--line);display:grid;gap:6px}
 .use li a{color:var(--clay);font-weight:700;justify-self:start;padding-block:8px}
 .use li a:hover{color:var(--clay-dark)}
 
-.limit{background:var(--ink);color:var(--paper);padding-block:56px}
-.limit .wrap{display:grid;gap:24px}
-.limit p+p{margin-top:14px}
+.limit p{max-width:36em}.limit p+p{margin-top:14px}
 
-.who{padding-block:56px}
-.who .wrap{display:grid;gap:28px}
 dl{margin:0;border-top:2px solid var(--ink)}
 dl div{padding-block:18px;border-bottom:1px solid var(--line);display:grid;gap:4px}
 dt{font-weight:700}dd{margin:0}
@@ -70,8 +74,10 @@ dt{font-weight:700}dd{margin:0}
 .log li{padding-block:6px;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px}
 .log time{font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.talk{border-top:1px solid var(--line);padding-block:56px 72px}
-.talk .wrap{display:grid;gap:32px}
+.updates .log{border-top:2px solid var(--ink);margin-top:12px}
+.updates .log li{border-bottom:1px solid var(--line);padding-block:14px}
+
+.talk{display:grid;gap:32px}
 .talk .lead{margin-top:16px}
 form{display:grid;gap:22px}
 fieldset{border:0;margin:0;padding:0}
@@ -92,29 +98,45 @@ legend,.f label{font-weight:700;padding:0;display:block;margin-bottom:6px}
 #status:focus{outline:none}
 #status .btn{margin-top:14px}
 
-footer{background:var(--ink);color:var(--paper);padding-block:36px}
-footer .wrap{display:grid;gap:20px}
-footer nav{flex-wrap:wrap;gap:4px 24px}
-footer nav a:not(:last-child){display:inline}footer nav a:last-child{color:inherit;font-weight:400}
-footer .note{color:#C9C3B8}
+footer{background:var(--ink);color:var(--paper);padding:24px 20px 32px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 24px}
+footer a{text-decoration:none;padding-block:10px}
+footer a:hover{text-decoration:underline}
+.side .note,footer .note{color:#C9C3B8}
 
+@media(max-width:999px){body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}}
 @media(min-width:720px){
-  .wrap{padding-inline:40px}
-  header nav a:not(:last-child){display:inline}
-  .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;padding-block:32px 64px;align-items:center}
-  .use,.limit,.who{padding-block:80px}
+  .side{padding-inline:40px}
+  .menu{grid-template-columns:repeat(6,minmax(0,1fr))}
+  main>section{padding:48px 40px 64px}
+  footer{padding-inline:40px}
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
   .use li{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6px 32px}
   .use li a{grid-column:2}
-  .limit .wrap,.who .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}
   dl div{grid-template-columns:7em minmax(0,1fr)}
-  .talk{padding-block:80px 96px}
-  .talk .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  dl .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+  dl .cols div{display:block;padding:0;border:0}
+  .talk{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
+  .pick{display:flex;flex-wrap:wrap;gap:0 24px}
 }
-@media(min-width:1080px){
-  .hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;padding-block:16px 40px}
-  .fig{max-width:min(480px,58vh + 40px)}figcaption{min-height:5.8em}
-  .use .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px}
-  .limit .wrap,.who .wrap,.talk .wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px}
+@media(min-width:1000px){
+  body{display:grid;grid-template-columns:248px minmax(0,1fr)}
+  .side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 20px;display:flex;flex-direction:column}
+  .brand{padding:6px 12px}
+  .menu{grid-template-columns:none;margin-top:20px}
+  .menu a{justify-content:flex-start;padding-inline:12px}
+  .side .tools{display:grid;margin-top:auto;border-top:1px solid #4A4640;padding-top:12px}
+  .side .tools a{padding:6px 12px}
+  .side .tools a:hover{text-decoration:underline;text-underline-offset:.3em}
+  .side .note{display:block;padding:12px 12px 0}
+  footer{display:none}
+  main>section{padding:48px clamp(40px,5vw,88px);max-width:1240px}
+  .hero{min-height:100vh;padding-block:24px}
+  .fig{max-width:min(460px,calc((100vh - 190px)*.86))}
+  figcaption{min-height:5.8em}
+}
+@media(min-width:1240px){
+  .hero{gap:64px}
   .use li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7em;align-items:start}
   .use li a{grid-column:3;margin-block:-8px;white-space:nowrap}
 }

@@ -18,13 +18,16 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
-<header><div class="wrap">
-  <a class="brand" href="#main">寶寶症狀 3D 圖解</a>
-  <nav aria-label="主選單"><a href="#use">有哪些內容</a><a href="#who">誰在維護</a><a href="#talk">聯絡我們</a></nav>
-</div></header>
+<!-- 左側目錄：每個項目對應右邊 main 裡同 id 的 section，一次只顯示一個（切換寫在 home.css 的 :target） -->
+<header class="side">
+  <a class="brand" href="#home">寶寶症狀 3D 圖解</a>
+  <nav class="menu" id="menu" aria-label="目錄"><a href="#home" aria-current="true">首頁</a><a href="#use">有哪些內容</a><a href="#limit">衛教說明</a><a href="#who">資料來源</a><a href="#updates">最近更新</a><a href="#talk">即時資訊</a></nav>
+  <nav class="tools" aria-label="網站頁面"><a href="./symptoms.html">症狀圖解</a><a href="./log.html">寶寶紀錄</a><a href="./resources.html">衛教資源</a><a href="./rop.html">ROP 眼球</a></nav>
+  <p class="note">內容僅供參考，不能取代醫師診斷。</p>
+</header>
 
 <main id="main">
-<section class="wrap hero">
+<section class="hero" id="home">
   <div>
     <h1><span>寶寶哪裡不舒服，</span><span>就點哪裡。</span></h1>
     <p class="lead">我們是給新手爸媽與早產兒家庭的衛教網站，用 3D 寶寶說明常見症狀：這是什麼、可能看到什麼、平常怎麼照護。</p>
@@ -40,7 +43,7 @@
   </figure>
 </section>
 
-<section class="use" id="use"><div class="wrap">
+<section class="use" id="use">
   <h2><span>什麼時候</span><span>會用到</span></h2>
   <ul>
     <li><h3>餵完奶又吐了，想知道該觀察什麼</h3><p>在症狀圖解點肚子，看可能出現的徵兆與居家照護。也能切換成早產兒，和足月寶寶對照。</p><a href="./symptoms.html">看症狀圖解</a></li>
@@ -48,25 +51,29 @@
     <li><h3>想找附近的托育，也想知道能領哪些補助</h3><p>在衛教資源選你住的縣市，看當地衛生單位、補助試算和公共托育地圖。</p><a href="./resources.html">查衛教資源</a></li>
     <li><h3>醫師說早產的寶寶要定期檢查眼底</h3><p>用 3D 眼球看早產兒視網膜病變（ROP）：血管怎麼長、哪裡會出問題。</p><a href="./rop.html">看 ROP 眼球</a></li>
   </ul>
-</div></section>
+</section>
 
-<section class="limit"><div class="wrap">
+<section class="limit" id="limit">
   <h2><span>我們做衛教，</span><span>不做診斷。</span></h2>
   <div><p>網站內容幫你看懂名詞、知道可以觀察什麼，不會判斷你的寶寶得了什麼病。</p>
   <p>請依照醫囑與護理師的出院衛教照護寶寶，依情況就醫。對寶寶的狀況有疑問時，請諮詢醫師或護理師。</p></div>
-</div></section>
+</section>
 
 <!-- 參考來源與更新紀錄取自網站現有資料檔（childcare.json、policies.js、healthResources.js、sources.csv），資料更新時請一併修改 -->
-<section class="who" id="who"><div class="wrap">
+<section class="who" id="who">
   <h2><span>誰在整理</span></h2>
   <dl>
     <div><dt>製作</dt><dd>地方資源整合</dd></div>
-    <div><dt>參考來源</dt><dd><h3>症狀與早產兒</h3><ul class="src"><li><a href="https://mohw.gov.tw/cp-16-67954-1.html">兒童健康手冊</a><span class="note">國民健康署</span></li><li><a href="https://www.mohw.gov.tw/fp-3796-42771-1.html">寶寶便便顏色告訴您的事</a><span class="note">國民健康署</span></li><li><a href="https://www.healthychildren.org/English/health-issues/conditions/fever/pages/When-to-Call-the-Pediatrician.aspx">Fever: When to Call the Pediatrician</a><span class="note">美國兒科醫學會</span></li><li><a href="https://www.tmuh.org.tw/UploadFile/files/063%E6%97%A9%E7%94%A2%E5%85%92.pdf">早產兒（疾病介紹）</a><span class="note">臺北醫學大學附設醫院新生兒加護病房</span></li><li><a href="https://epaper.ntuh.gov.tw/health/202211/PDF/%E8%AA%8D%E8%AD%98%E6%97%A9%E7%94%A2%E5%85%92%E8%A6%96%E7%B6%B2%E8%86%9C%E7%97%85%E8%AE%8A.pdf">認識早產兒視網膜病變</a><span class="note">臺大醫院健康電子報</span></li><li><a href="https://doi.org/10.1186/1471-2431-13-59">Fenton 早產兒生長曲線</a><span class="note">BMC Pediatrics，2013</span></li></ul><h3>補助與托育</h3><ul class="src"><li><a href="https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/1edab400-96b1-479d-919d-8ee14340fd26">0–6 歲國家一起養 2.0</a><span class="note">行政院</span></li><li><a href="https://www.mohw.gov.tw/dl-101441-481ee16b-f55f-478d-8c6f-20da5e67b405.html">公設民營托嬰中心及社區公共托育家園名冊</a><span class="note">衛福部社會及家庭署</span></li><li><a href="https://www.yannigo.com/zt/yannigo/blog-detail/pregnancy/maternity-benefits/maternity-allowance/">22 縣市生育補助整理</a><span class="note">亞尼活力，民間整理，尚未逐一對照縣市公告</span></li></ul></dd></div>
-    <div><dt>最近更新</dt><dd><p class="note" id="checked" hidden></p><ul class="log" id="log"><li><time datetime="2026-12-15">2026-12-15</time><span>新增全國公共托育名冊 530 筆，名冊資料日期為 2025-12-31</span></li><li><time datetime="2026-12-15">2026-12-15</time><span>整理全國衛教網站與各縣市衛生局連結</span></li><li><time datetime="2026-11-09">2026-11-09</time><span>查閱中央補助與縣市生育獎勵</span></li><li><time datetime="2026-11-02">2026-11-02</time><span>查閱症狀與早產兒的參考來源</span></li></ul></dd></div>
+    <div><dt>參考來源</dt><dd class="cols"><div><h3>症狀與早產兒</h3><ul class="src"><li><a href="https://mohw.gov.tw/cp-16-67954-1.html">兒童健康手冊</a><span class="note">國民健康署</span></li><li><a href="https://www.mohw.gov.tw/fp-3796-42771-1.html">寶寶便便顏色告訴您的事</a><span class="note">國民健康署</span></li><li><a href="https://www.healthychildren.org/English/health-issues/conditions/fever/pages/When-to-Call-the-Pediatrician.aspx">Fever: When to Call the Pediatrician</a><span class="note">美國兒科醫學會</span></li><li><a href="https://www.tmuh.org.tw/UploadFile/files/063%E6%97%A9%E7%94%A2%E5%85%92.pdf">早產兒（疾病介紹）</a><span class="note">臺北醫學大學附設醫院新生兒加護病房</span></li><li><a href="https://epaper.ntuh.gov.tw/health/202211/PDF/%E8%AA%8D%E8%AD%98%E6%97%A9%E7%94%A2%E5%85%92%E8%A6%96%E7%B6%B2%E8%86%9C%E7%97%85%E8%AE%8A.pdf">認識早產兒視網膜病變</a><span class="note">臺大醫院健康電子報</span></li><li><a href="https://doi.org/10.1186/1471-2431-13-59">Fenton 早產兒生長曲線</a><span class="note">BMC Pediatrics，2013</span></li></ul></div><div><h3>補助與托育</h3><ul class="src"><li><a href="https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/1edab400-96b1-479d-919d-8ee14340fd26">0–6 歲國家一起養 2.0</a><span class="note">行政院</span></li><li><a href="https://www.mohw.gov.tw/dl-101441-481ee16b-f55f-478d-8c6f-20da5e67b405.html">公設民營托嬰中心及社區公共托育家園名冊</a><span class="note">衛福部社會及家庭署</span></li><li><a href="https://www.yannigo.com/zt/yannigo/blog-detail/pregnancy/maternity-benefits/maternity-allowance/">22 縣市生育補助整理</a><span class="note">亞尼活力，民間整理，尚未逐一對照縣市公告</span></li></ul></div></dd></div>
   </dl>
-</div></section>
+</section>
 
-<section class="talk" id="talk"><div class="wrap">
+<section class="updates" id="updates">
+  <h2><span>最近更新</span></h2>
+  <p class="note" id="checked" hidden></p><ul class="log" id="log"><li><time datetime="2026-12-15">2026-12-15</time><span>新增全國公共托育名冊 530 筆，名冊資料日期為 2025-12-31</span></li><li><time datetime="2026-12-15">2026-12-15</time><span>整理全國衛教網站與各縣市衛生局連結</span></li><li><time datetime="2026-11-09">2026-11-09</time><span>查閱中央補助與縣市生育獎勵</span></li><li><time datetime="2026-11-02">2026-11-02</time><span>查閱症狀與早產兒的參考來源</span></li></ul>
+</section>
+
+<section class="talk" id="talk">
   <div>
     <h2><span>即時資訊</span></h2>
     <p class="lead">寫下來給我們。這裡不提供醫療諮詢，請不要填寶寶的姓名、病歷號等個人資料。</p>
@@ -83,14 +90,13 @@
     <div><button class="btn" id="send" type="submit">送出留言</button></div>
     <div id="status" role="status" tabindex="-1" hidden></div>
   </form>
-</div></section>
+</section>
 </main>
 
-<footer><div class="wrap">
-  <strong>寶寶症狀 3D 圖解</strong>
+<footer>
   <nav aria-label="網站頁面"><a href="./symptoms.html">症狀圖解</a><a href="./log.html">寶寶紀錄</a><a href="./resources.html">衛教資源</a><a href="./rop.html">ROP 眼球</a></nav>
   <p class="note">內容僅供參考，不能取代醫師診斷。</p>
-</div></footer>
+</footer>
 <script type="module" src="/src/home.js"></script>
 </body>
 </html>

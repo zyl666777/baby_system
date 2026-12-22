@@ -2,6 +2,7 @@
 import { ContactModel } from '../models/contactModel.js';
 import { parts, symptoms } from '../data/symptoms.js';
 import { $ } from '../utils/dom.js';
+import { MenuView } from '../views/home/menuView.js';
 import { PartsView } from '../views/home/partsView.js';
 import { UpdatesView } from '../views/home/updatesView.js';
 import { ContactView } from '../views/home/contactView.js';
@@ -13,6 +14,7 @@ export class HomeController {
   #partsView;
   #contactView;
   #updatesView;
+  #menuView = new MenuView({ menu: $('#menu'), main: $('#main'), skip: $('.skip') });
 
   constructor() {
     const names = Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p.name]));
@@ -28,6 +30,7 @@ export class HomeController {
   }
 
   start() {
+    this.#menuView.start();
     this.#pick(FIRST_PART);
     this.#loadUpdates();
     return this;
