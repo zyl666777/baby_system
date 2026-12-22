@@ -15,11 +15,17 @@ export class SymptomModel {
     try {
       const res = await fetch(`${base}/api/symptoms`);
       if (!res.ok) throw new Error(res.status);
-      return await res.json();
+      return SymptomModel.#withLocalCare(await res.json());
     } catch (e) {
       console.warn('讀取後端失敗，改用本機資料', e);
       return localSymptoms;
     }
+  }
+
+  /** 居家照護圖卡和站內連結放在網站裡（data/symptoms.js），資料庫沒有這些欄位，依症狀代碼補上 */
+  static #withLocalCare(symptoms) {
+    const local = new Map(localSymptoms.map((s) => [s.id, s]));
+    return symptoms.map((s) => ({ ...s, care: local.get(s.id)?.care ?? [], link: local.get(s.id)?.link }));
   }
 
   constructor(symptoms) {

@@ -21,7 +21,7 @@ export class PanelView {
       el('h3', {}, '可能看到的徵兆'),
       el('ul', {}, ...sym.signs.map((x) => el('li', {}, x))),
       sym.care?.length ? el('h3', {}, '居家照護') : null,
-      sym.care?.length ? el('ul', {}, ...sym.care.map((x) => el('li', {}, x))) : null,
+      sym.care?.length ? el('ul', { class: 'care-cards' }, ...sym.care.map(PanelView.#careCard)) : null,
       sym.link ? el('p', {}, el('a', { class: 'nav-log', href: sym.link.href }, sym.link.text)) : null,
       el('section', { class: 'care-note' }, el('h3', {}, note.title), el('p', {}, note.text)),
       el('p', { class: 'muted small' }, '以上為一般衛教，不能取代醫師診斷。'),
@@ -32,6 +32,13 @@ export class PanelView {
         ? el('button', { type: 'button', class: 'report-link', onclick: () => this.handlers.onShare(sym) }, '有相關衛教知識？分享給大家')
         : null,
     ].filter(Boolean));
+  }
+
+  /** 居家照護圖卡：圖片在 public/care，文字照樣是網頁文字，搜尋和螢幕報讀都讀得到 */
+  static #careCard({ art, text }) {
+    return el('li', {},
+      el('img', { src: `${import.meta.env.BASE_URL}care/${art}.svg`, alt: '', width: 128, height: 96 }),
+      el('span', {}, text));
   }
 
   /** 後端審閱發布的相關衛教知識；showSymptom 之後才呼叫 */
