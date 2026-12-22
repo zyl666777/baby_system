@@ -1,18 +1,22 @@
-// Controller：形象首頁。部位預覽、最近更新、留言表單。
+// Controller：形象首頁。部位預覽、最近更新、留言表單、瀏覽人次。
 import { ContactModel } from '../models/contactModel.js';
+import { VisitModel } from '../models/visitModel.js';
 import { parts, symptoms } from '../data/symptoms.js';
 import { $ } from '../utils/dom.js';
 import { PartsView } from '../views/home/partsView.js';
 import { UpdatesView } from '../views/home/updatesView.js';
 import { ContactView } from '../views/home/contactView.js';
+import { VisitView } from '../views/home/visitView.js';
 
 const FIRST_PART = 'belly';
 
 export class HomeController {
   #contact = new ContactModel();
+  #visits = new VisitModel();
   #partsView;
   #contactView;
   #updatesView;
+  #visitView;
 
   constructor() {
     const names = Object.fromEntries(Object.entries(parts).map(([id, p]) => [id, p.name]));
@@ -20,6 +24,7 @@ export class HomeController {
       onPick: (id) => this.#pick(id),
     });
     this.#updatesView = new UpdatesView({ checked: $('#checked'), log: $('#log') });
+    this.#visitView = new VisitView({ box: $('#visits'), count: $('#visitCount') });
     this.#contactView = new ContactView({ form: $('#form'), send: $('#send'), status: $('#status'), count: $('#count') }, {
       validate: ContactModel.validateField,
       onSubmit: (values) => this.#submit(values),
@@ -30,12 +35,18 @@ export class HomeController {
   start() {
     this.#pick(FIRST_PART);
     this.#loadUpdates();
+    this.#countVisit();
     return this;
   }
 
   #pick(id) {
     const names = symptoms.filter((s) => s.category === 'general' && s.parts.includes(id)).map((s) => s.name);
     this.#partsView.select(id, names);
+  }
+
+  async #countVisit() {
+    this.#visits.record();
+    this.#visitView.render(await this.#visits.total());
   }
 
   async #loadUpdates() {
