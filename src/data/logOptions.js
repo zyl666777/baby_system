@@ -3,6 +3,15 @@
 export const FEED = { breastL: '親餵 左', breastR: '親餵 右', bottle: '瓶餵' };
 export const DIAPER = { wet: '濕', dirty: '便', both: '濕＋便' };
 
+// 營養品圖卡。id 會存進紀錄，不要改；新增項目時，也要在 views/log/supplementView.js 的 ART 加插圖
+export const SUPPLEMENTS = [
+  { id: 'vitamin', label: '綜合維生素' },
+  { id: 'iron', label: '鐵劑' },
+  { id: 'fortifier', label: '母乳添加劑' },
+  { id: 'probiotic', label: '益生菌' },
+];
+export const MAX_AMOUNT_LENGTH = 20;
+
 // 簡化的大便顏色選項；偏白、紅黑屬於需要注意的顏色
 export const STOOL_COLORS = [
   { id: 'yellow', label: '黃', hex: '#e6b422' },

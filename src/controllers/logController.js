@@ -1,10 +1,11 @@
 // Controller：寶寶紀錄頁。接收 View 的操作 → 更新 LogModel → 叫 View 重畫。
 import { LogModel } from '../models/logModel.js';
-import { FEED, DIAPER, STOOL_COLORS, STOOL_WARNINGS, GROWTH_METRICS, ML } from '../data/logOptions.js';
+import { FEED, DIAPER, STOOL_COLORS, STOOL_WARNINGS, GROWTH_METRICS, ML, SUPPLEMENTS, MAX_AMOUNT_LENGTH } from '../data/logOptions.js';
 import { dayKey, hhmm } from '../utils/date.js';
 import { $ } from '../utils/dom.js';
 import { ProfileView } from '../views/log/profileView.js';
 import { RecordView } from '../views/log/recordView.js';
+import { SupplementView } from '../views/log/supplementView.js';
 import { TodayView } from '../views/log/todayView.js';
 import { GrowthView } from '../views/log/growthView.js';
 import { BackupView } from '../views/log/backupView.js';
@@ -24,6 +25,7 @@ export class LogController {
   #profile;
   #babyCard;
   #record;
+  #supplement;
   #today;
   #growth;
   #report = new ReportView();
@@ -57,6 +59,10 @@ export class LogController {
   /** 時間軸上每筆紀錄要顯示的文字 */
   static describe(e) {
     if (e.type === 'feed') return `${FEED[e.kind]}${e.ml ? ` ${e.ml} ml` : ''}`;
+    if (e.type === 'supplement') {
+      const label = SUPPLEMENTS.find((s) => s.id === e.kind)?.label ?? '其他';
+      return `營養品：${label}${e.amount ? ` ${e.amount}` : ''}`;
+    }
     const color = STOOL_COLORS.find((c) => c.id === e.color);
     return `尿布：${DIAPER[e.kind]}${color ? `（${color.label}）` : ''}`;
   }
@@ -112,6 +118,16 @@ export class LogController {
         onStoolColor: (color) => this.#stoolColor(color),
       },
       STOOL_COLORS,
+    );
+
+    this.#supplement = new SupplementView(
+      { cards: $('#supplementCards'), week: $('#supplementWeek') },
+      {
+        onAdd: (id, amount) => this.#addSupplement(id, amount),
+        onAmountChange: (id, amount) => model.setSupplementAmount(id, amount),
+      },
+      SUPPLEMENTS,
+      MAX_AMOUNT_LENGTH,
     );
 
     this.#today = new TodayView(
@@ -183,6 +199,16 @@ export class LogController {
     if (color?.warn) this.#record.showAlert(STOOL_WARNINGS[color.warn], SYMPTOM_PAGE);
   }
 
+  #addSupplement(id, text) {
+    this.#model.setSupplementAmount(id, text); // 有些手機點按鈕時，輸入框不會先觸發 change
+    const amount = this.#model.supplementAmounts[id];
+    const time = this.#record.time;
+    const ev = { type: 'supplement', kind: id, ...(amount ? { amount } : {}) };
+    this.#addEvent(ev);
+    const day = dayKey(time) === dayKey(new Date()) ? '' : `${dayKey(time)} `;
+    this.#toast(`已記錄 ${day}${hhmm(time)} ${LogController.describe(ev)}`);
+  }
+
   #export() {
     const blob = new Blob([this.#model.exportJson()], { type: 'application/json' });
     this.#backup.download(blob, `寶寶紀錄-${dayKey(new Date())}.json`);
@@ -210,6 +236,7 @@ export class LogController {
     const p = model.profile;
     const now = new Date();
     const days = model.recentDays(7).reverse(); // 新的在前
+    const supplements = model.supplementSummary(7);
     const unit = (v, u) => (v != null ? `${v} ${u}` : '—');
     return {
       title: `${p?.name || '寶寶'}的紀錄`,
@@ -228,6 +255,12 @@ export class LogController {
           rows: days.map((d) => [dayKey(d.date), `${d.feeds} 次`, d.bottleMl ? `${d.bottleMl} ml` : '—', `${d.wet} 片`, `${d.dirty} 次`]),
           empty: '',
         },
+        ...(supplements.length ? [{
+          title: '最近 7 天的營養品',
+          head: ['日期', ...supplements.map((s) => s.label)],
+          rows: days.map((d) => [dayKey(d.date), ...supplements.map((s) => (d.supplements[s.id] ? `${d.supplements[s.id]} 次` : '—'))]),
+          empty: '',
+        }] : []),
         {
           title: '生長紀錄',
           head: ['日期', ...Object.values(GROWTH_METRICS).map((m) => m.label)],
@@ -278,7 +311,15 @@ export class LogController {
       events.map((e) => ({ id: e.id, time: new Date(e.t), type: e.type, text: LogController.describe(e) })),
       model.minutesSinceLastFeed(),
     );
-    this.#today.renderWeek(model.recentDays(7));
+    const days = model.recentDays(7);
+    this.#today.renderWeek(days);
+
+    const times = {};
+    for (const e of [...events].reverse()) {
+      if (e.type === 'supplement') (times[e.kind] ??= []).push(hhmm(new Date(e.t)));
+    }
+    this.#supplement.renderToday(times);
+    this.#supplement.renderWeek(days);
   }
 
   #renderGrowth() {
@@ -302,6 +343,7 @@ export class LogController {
       metrics: GROWTH_METRICS,
       average: model.dailyAverage(7),
       stool: color ? { label: color.label, date: dayKey(new Date(stool.t)) } : null,
+      supplements: model.supplementSummary(7),
       note: model.cardNote,
       printedAt: `${dayKey(now)} ${hhmm(now)}`,
     });
@@ -309,6 +351,7 @@ export class LogController {
 
   #renderAll() {
     this.#renderProfile();
+    this.#supplement.setAmounts(this.#model.supplementAmounts);
     this.#renderRecords();
     this.#renderGrowth();
     this.#renderCard();

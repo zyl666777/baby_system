@@ -12,7 +12,8 @@ export class BabyCardView {
   /**
    * @param data {
    *   profile, ageText, growth: { weight: { value, date }, ... }, metrics,
-   *   average: { days, feeds, wet, dirty }, stool: { label, date } | null, note, printedAt: string }
+   *   average: { days, feeds, wet, dirty }, stool: { label, date } | null,
+   *   supplements: [{ label, days, amount }], note, printedAt: string }
    */
   render(data) {
     const { profile } = data;
@@ -54,6 +55,10 @@ export class BabyCardView {
           row('濕尿布', `${a.wet} 片`),
           row('大便', `${a.dirty} 次`),
           row('最近一次大便顏色', data.stool ? `${data.stool.label}（${data.stool.date}）` : null))),
+        data.supplements.length
+          ? el('section', {}, el('h3', {}, `最近 ${a.days} 天的營養品`), el('dl', {},
+            ...data.supplements.map((s) => row(s.label, `${s.days} 天有吃${s.amount ? `（${s.amount}）` : ''}`))))
+          : null,
       ),
       el('p', { class: 'bc-note-print' }, data.note ? `備註：${data.note}` : ''),
       noteForm,

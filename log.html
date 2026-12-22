@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>寶寶紀錄：餵食、尿布與生長｜寶寶症狀 3D 圖解</title>
-    <meta name="description" content="免註冊的寶寶紀錄工具，記下餵食、尿布、大便顏色、體重、身長和頭圍，可存成圖片或 PDF 帶去看診。紀錄只存在你這台裝置的瀏覽器。" />
+    <meta name="description" content="免註冊的寶寶紀錄工具，記下餵食、尿布、大便顏色、營養品、體重、身長和頭圍，可存成圖片或 PDF 帶去看診。紀錄只存在你這台裝置的瀏覽器。" />
     <link rel="canonical" href="https://zyl666777.github.io/baby_system/log.html" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:site_name" content="寶寶症狀 3D 圖解" />
     <meta property="og:title" content="寶寶紀錄：餵食、尿布與生長｜寶寶症狀 3D 圖解" />
-    <meta property="og:description" content="免註冊的寶寶紀錄工具，記下餵食、尿布、大便顏色、體重、身長和頭圍，可存成圖片或 PDF 帶去看診。紀錄只存在你這台裝置的瀏覽器。" />
+    <meta property="og:description" content="免註冊的寶寶紀錄工具，記下餵食、尿布、大便顏色、營養品、體重、身長和頭圍，可存成圖片或 PDF 帶去看診。紀錄只存在你這台裝置的瀏覽器。" />
     <meta property="og:url" content="https://zyl666777.github.io/baby_system/log.html" />
     <link rel="stylesheet" href="/src/log.css" />
   </head>
@@ -61,6 +61,10 @@
           <button type="button" class="link" id="colorSkip">略過</button>
         </div>
         <p class="alert" id="stoolAlert" hidden></p>
+
+        <h3>營養品</h3>
+        <div class="supps" id="supplementCards"></div>
+        <p class="note">點圖卡記一次，記錯可以在「今天」刪除。用量請照醫囑填寫，也可以不填；這裡不提供建議用量。</p>
       </section>
 
       <!-- 今天 -->
@@ -78,6 +82,7 @@
         <h2>最近 7 天</h2>
         <div class="legend"><i class="sw feed"></i>餵食次數　<i class="sw wet"></i>濕尿布　<i class="sw dirty"></i>大便</div>
         <div class="week" id="week"></div>
+        <table class="supp-week" id="supplementWeek" hidden></table>
       </section>
 
       <!-- 生長紀錄 -->
@@ -103,7 +108,7 @@
       <!-- 資料 -->
       <section class="card">
         <h2>存成圖片或 PDF</h2>
-        <p class="muted small">整理成一份報告，方便傳給家人或帶去看診。內容有寶寶資料、全部生長紀錄、最近 7 天的餵食與尿布，以及備註。</p>
+        <p class="muted small">整理成一份報告，方便傳給家人或帶去看診。內容有寶寶資料、全部生長紀錄、最近 7 天的餵食、尿布與營養品，以及備註。</p>
         <div class="btns">
           <button type="button" class="primary" id="imageBtn">存成圖片</button>
           <button type="button" class="primary" id="pdfBtn">存成 PDF</button>

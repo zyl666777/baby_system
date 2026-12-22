@@ -1,13 +1,13 @@
 // Model：寶寶紀錄。資料只存在瀏覽器 localStorage，不上傳任何地方；不碰 DOM。
 import { DAY, dayKey } from '../utils/date.js';
-import { GROWTH_METRICS } from '../data/logOptions.js';
+import { GROWTH_METRICS, MAX_AMOUNT_LENGTH, SUPPLEMENTS } from '../data/logOptions.js';
 
 export class LogModel {
   /** localStorage 的鍵；改名會讓舊資料讀不到，不要動 */
   static STORAGE_KEY = 'baby-log-v1';
 
   static #empty() {
-    return { version: 1, profile: null, events: [], growth: [], cardNote: '' };
+    return { version: 1, profile: null, events: [], growth: [], cardNote: '', supplementAmounts: {} };
   }
 
   static #uid() {
@@ -68,7 +68,7 @@ export class LogModel {
     return text.join('　');
   }
 
-  // ---------- 餵食與尿布 ----------
+  // ---------- 餵食、尿布、營養品 ----------
   addEvent(time, ev) {
     this.data.events.push({ id: LogModel.#uid(), t: time.toISOString(), ...ev });
     this.data.events.sort((a, b) => a.t.localeCompare(b.t));
@@ -88,11 +88,14 @@ export class LogModel {
   static summarize(list) {
     const feeds = list.filter((e) => e.type === 'feed');
     const diapers = list.filter((e) => e.type === 'diaper');
+    const supplements = {}; // { iron: 2, ... } 只有吃過的才有
+    for (const e of list) if (e.type === 'supplement') supplements[e.kind] = (supplements[e.kind] ?? 0) + 1;
     return {
       feeds: feeds.length,
       bottleMl: feeds.reduce((s, e) => s + (e.ml || 0), 0),
       wet: diapers.filter((e) => e.kind === 'wet' || e.kind === 'both').length,
       dirty: diapers.filter((e) => e.kind === 'dirty' || e.kind === 'both').length,
+      supplements,
     };
   }
 
@@ -113,6 +116,30 @@ export class LogModel {
       const date = new Date(now - (n - 1 - i) * DAY);
       return { date, ...LogModel.summarize(this.eventsOn(date)) };
     });
+  }
+
+  // ---------- 營養品 ----------
+  /** 家長上次填的用量，只用來帶入下一次紀錄：{ iron: '…', ... } */
+  get supplementAmounts() {
+    return this.data.supplementAmounts;
+  }
+
+  setSupplementAmount(id, text) {
+    this.data.supplementAmounts[id] = text.trim().slice(0, MAX_AMOUNT_LENGTH);
+    this.#save();
+  }
+
+  /** 最近 n 天吃過的營養品：[{ id, label, days: 有吃的天數, amount: 最近一次有填的用量 }] */
+  supplementSummary(n = 7, now = Date.now()) {
+    const recent = this.recentDays(n, now);
+    const events = recent.flatMap((d) => this.eventsOn(d.date)).reverse();
+    return SUPPLEMENTS
+      .map((s) => ({
+        ...s,
+        days: recent.filter((d) => d.supplements[s.id]).length,
+        amount: events.find((e) => e.type === 'supplement' && e.kind === s.id && e.amount)?.amount ?? '',
+      }))
+      .filter((s) => s.days);
   }
 
   // ---------- 生長紀錄 ----------
@@ -187,7 +214,19 @@ export class LogModel {
   static parseBackup(text) {
     const d = JSON.parse(text);
     if (!d || !Array.isArray(d.events) || !Array.isArray(d.growth)) throw new Error('格式不正確');
-    return { version: 1, profile: d.profile ?? null, events: d.events, growth: d.growth, cardNote: typeof d.cardNote === 'string' ? d.cardNote : '' };
+    // 舊備份沒有營養品用量，就用空的
+    const amounts = Object.fromEntries(SUPPLEMENTS
+      .map(({ id }) => [id, d.supplementAmounts?.[id]])
+      .filter(([, v]) => typeof v === 'string')
+      .map(([id, v]) => [id, v.slice(0, MAX_AMOUNT_LENGTH)]));
+    return {
+      version: 1,
+      profile: d.profile ?? null,
+      events: d.events,
+      growth: d.growth,
+      cardNote: typeof d.cardNote === 'string' ? d.cardNote : '',
+      supplementAmounts: amounts,
+    };
   }
 
   replaceAll(data) {
