@@ -1,0 +1,11 @@
+[
+  { "id": "hpa-handbook", "title": "兒童健康手冊", "publisher": "國民健康署", "url": "https://mohw.gov.tw/cp-16-67954-1.html", "type": "html", "expect": "兒童健康手冊" },
+  { "id": "hpa-stool", "title": "寶寶便便顏色告訴您的事", "publisher": "國民健康署", "url": "https://www.mohw.gov.tw/fp-3796-42771-1.html", "type": "html", "expect": "便便" },
+  { "id": "aap-fever", "title": "Fever: When to Call the Pediatrician", "publisher": "美國兒科醫學會", "url": "https://www.healthychildren.org/English/health-issues/conditions/fever/pages/When-to-Call-the-Pediatrician.aspx", "type": "html", "expect": "fever" },
+  { "id": "tmuh-preemie", "title": "早產兒（疾病介紹）", "publisher": "臺北醫學大學附設醫院", "url": "https://www.tmuh.org.tw/UploadFile/files/063%E6%97%A9%E7%94%A2%E5%85%92.pdf", "type": "pdf" },
+  { "id": "ntuh-rop", "title": "認識早產兒視網膜病變", "publisher": "臺大醫院健康電子報", "url": "https://epaper.ntuh.gov.tw/health/202211/PDF/%E8%AA%8D%E8%AD%98%E6%97%A9%E7%94%A2%E5%85%92%E8%A6%96%E7%B6%B2%E8%86%9C%E7%97%85%E8%AE%8A.pdf", "type": "pdf" },
+  { "id": "fenton-2013", "title": "Fenton 早產兒生長曲線", "publisher": "BMC Pediatrics", "url": "https://doi.org/10.1186/1471-2431-13-59", "type": "link", "expect": "Fenton" },
+  { "id": "ey-0-6", "title": "0–6 歲國家一起養 2.0", "publisher": "行政院", "url": "https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/1edab400-96b1-479d-919d-8ee14340fd26", "type": "html", "expect": "國家一起養" },
+  { "id": "sfaa-roster", "title": "公設民營托嬰中心及社區公共托育家園名冊", "publisher": "衛福部社會及家庭署", "url": "https://www.mohw.gov.tw/dl-101441-481ee16b-f55f-478d-8c6f-20da5e67b405.html", "type": "pdf" },
+  { "id": "yannigo-bonus", "title": "22 縣市生育補助整理", "publisher": "亞尼活力", "url": "https://www.yannigo.com/zt/yannigo/blog-detail/pregnancy/maternity-benefits/maternity-allowance/", "type": "html", "expect": "生育", "until": "你可能有興趣的文章" }
+]

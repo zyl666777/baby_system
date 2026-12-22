@@ -1,0 +1,47 @@
+{
+  "hpa-handbook": {
+    "hash": "8d839e1928c3f504",
+    "fails": 0,
+    "changedAt": null
+  },
+  "hpa-stool": {
+    "hash": "6ba4ffd6663e2814",
+    "fails": 0,
+    "changedAt": null
+  },
+  "aap-fever": {
+    "hash": "0bba8391b1b9218f",
+    "fails": 0,
+    "changedAt": null
+  },
+  "tmuh-preemie": {
+    "hash": "16c9650658bbe03e",
+    "fails": 0,
+    "changedAt": null
+  },
+  "ntuh-rop": {
+    "hash": "a608ed2db76dc6f7",
+    "fails": 0,
+    "changedAt": null
+  },
+  "fenton-2013": {
+    "hash": "reachable",
+    "fails": 0,
+    "changedAt": null
+  },
+  "ey-0-6": {
+    "hash": "c99a9c2996fae310",
+    "fails": 0,
+    "changedAt": null
+  },
+  "sfaa-roster": {
+    "hash": "314fe959014c08f4",
+    "fails": 0,
+    "changedAt": null
+  },
+  "yannigo-bonus": {
+    "hash": "00323e4f3210efd0",
+    "fails": 0,
+    "changedAt": null
+  }
+}
