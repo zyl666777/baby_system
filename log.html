@@ -94,8 +94,17 @@
 
       <!-- 資料 -->
       <section class="card">
+        <h2>存成圖片或 PDF</h2>
+        <p class="muted small">整理成一份報告，方便傳給家人或帶去看診。內容有寶寶資料、全部生長紀錄、最近 7 天的餵食與尿布，以及備註。</p>
+        <div class="btns">
+          <button type="button" class="primary" id="imageBtn">存成圖片</button>
+          <button type="button" class="primary" id="pdfBtn">存成 PDF</button>
+        </div>
+      </section>
+
+      <section class="card">
         <h2>資料備份</h2>
-        <p class="muted small">紀錄只存在這台裝置的瀏覽器裡，不會上傳到任何伺服器。清除瀏覽器資料或換手機會消失，請定期匯出備份。</p>
+        <p class="muted small">紀錄只存在這台裝置的瀏覽器裡，不會上傳到任何伺服器。清除瀏覽器資料或換手機會消失，請定期匯出備份。換手機要還原時，請用這裡匯出的備份檔，圖片和 PDF 不能匯入。</p>
         <div class="btns">
           <button type="button" id="exportBtn">匯出備份</button>
           <label class="file">匯入備份<input type="file" id="importFile" accept="application/json,.json" /></label>

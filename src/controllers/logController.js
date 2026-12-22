@@ -9,6 +9,7 @@ import { TodayView } from '../views/log/todayView.js';
 import { GrowthView } from '../views/log/growthView.js';
 import { BackupView } from '../views/log/backupView.js';
 import { BabyCardView } from '../views/log/babyCardView.js';
+import { ReportView } from '../views/log/reportView.js';
 
 const SYMPTOM_PAGE = './index.html';
 
@@ -25,12 +26,18 @@ export class LogController {
   #record;
   #today;
   #growth;
+  #report = new ReportView();
 
   constructor() {
     // 先建立 BackupView：LogModel 存檔失敗時要用它的 toast 通知
     this.#backup = new BackupView(
-      { exportBtn: $('#exportBtn'), importFile: $('#importFile'), clearBtn: $('#clearBtn'), toast: $('#toast') },
       {
+        imageBtn: $('#imageBtn'), pdfBtn: $('#pdfBtn'), exportBtn: $('#exportBtn'),
+        importFile: $('#importFile'), clearBtn: $('#clearBtn'), toast: $('#toast'),
+      },
+      {
+        onImage: () => this.#saveReport('png'),
+        onPdf: () => this.#saveReport('pdf'),
         onExport: () => this.#export(),
         onImport: (text) => this.#import(text),
         onClear: () => this.#clear(),
@@ -177,7 +184,64 @@ export class LogController {
   }
 
   #export() {
-    this.#backup.download(this.#model.exportJson(), `寶寶紀錄-${dayKey(new Date())}.json`);
+    const blob = new Blob([this.#model.exportJson()], { type: 'application/json' });
+    this.#backup.download(blob, `寶寶紀錄-${dayKey(new Date())}.json`);
+  }
+
+  /** @param {'png' | 'pdf'} type */
+  async #saveReport(type) {
+    const model = this.#model;
+    if (!model.profile && !model.growth.length && !model.data.events.length) {
+      return this.#toast('還沒有紀錄可以存', true);
+    }
+    try {
+      const data = this.#reportData();
+      const blob = type === 'pdf' ? await this.#report.toPdf(data) : await this.#report.toPng(data);
+      this.#backup.download(blob, `寶寶紀錄-${dayKey(new Date())}.${type}`);
+      this.#toast(type === 'pdf' ? '已產生 PDF' : '已產生圖片');
+    } catch {
+      this.#toast('產生失敗，請再試一次', true);
+    }
+  }
+
+  /** 把 Model 的資料整理成報告要顯示的文字 */
+  #reportData() {
+    const model = this.#model;
+    const p = model.profile;
+    const now = new Date();
+    const days = model.recentDays(7).reverse(); // 新的在前
+    const unit = (v, u) => (v != null ? `${v} ${u}` : '—');
+    return {
+      title: `${p?.name || '寶寶'}的紀錄`,
+      subtitle: model.ageText(),
+      printedAt: `${dayKey(now)} ${hhmm(now)}`,
+      note: model.cardNote,
+      facts: [
+        ['出生日期', p?.birthDate || '—'],
+        ['性別', { M: '男', F: '女' }[p?.sex] ?? '—'],
+        ['出生週數', p?.gaWeeks ? `${p.gaWeeks} 週` : '—'],
+      ],
+      tables: [
+        {
+          title: '最近 7 天',
+          head: ['日期', '餵食', '瓶餵量', '濕尿布', '大便'],
+          rows: days.map((d) => [dayKey(d.date), `${d.feeds} 次`, d.bottleMl ? `${d.bottleMl} ml` : '—', `${d.wet} 片`, `${d.dirty} 次`]),
+          empty: '',
+        },
+        {
+          title: '生長紀錄',
+          head: ['日期', ...Object.values(GROWTH_METRICS).map((m) => m.label)],
+          rows: [...model.growth].reverse().map((g) => [g.date, ...Object.entries(GROWTH_METRICS).map(([k, m]) => unit(g[k], m.unit))]),
+          empty: '還沒有生長紀錄',
+        },
+      ],
+      days: days
+        .map((d) => ({
+          label: dayKey(d.date),
+          text: model.eventsOn(d.date).map((e) => `${hhmm(new Date(e.t))} ${LogController.describe(e)}`).join('、'),
+        }))
+        .filter((d) => d.text),
+    };
   }
 
   #import(text) {
