@@ -34,5 +34,8 @@ baby-symptom-3d/scripts/.geocode-cache.json
 scripts/.geocode-cache.json
 
 # ---------- 投稿分類模型（檔案很大，放雲端硬碟，不進 Git）----------
-models/
+# 只忽略後端的模型資料夾；前端的 src/models/ 是網站程式，一定要上傳
+baby-symptom-api/models/
+baby-symptom/baby-symptom-api/models/
+ml/models/
 *.onnx
