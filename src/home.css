@@ -97,7 +97,6 @@ footer .wrap{display:grid;gap:20px}
 footer nav{flex-wrap:wrap;gap:4px 24px}
 footer nav a:not(:last-child){display:inline}footer nav a:last-child{color:inherit;font-weight:400}
 footer .note{color:#C9C3B8}
-#visitCount{color:var(--paper);font-variant-numeric:tabular-nums}
 
 @media(min-width:720px){
   .wrap{padding-inline:40px}

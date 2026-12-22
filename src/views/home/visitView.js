@@ -5,9 +5,9 @@ export class VisitView {
     this.els = els;
   }
 
-  /** @param {string|null} count */
+  /** @param {number|null} count */
   render(count) {
-    this.els.count.textContent = count ?? '';
+    this.els.count.textContent = count?.toLocaleString('zh-TW') ?? '';
     this.els.box.hidden = count == null;
   }
 }

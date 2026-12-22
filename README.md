@@ -69,7 +69,6 @@ src/
 │   ├── symptoms.js        部位、症狀衛教（一般＋早產兒）、依情況就醫的固定說明
 │   ├── growth.js          各週數出生時的身長、體重、頭圍（約略值，參考 Fenton 曲線）
 │   ├── logOptions.js      紀錄頁的選項：餵食、尿布、大便顏色、提醒文字
-│   ├── siteConfig.js      網站設定：瀏覽人次的 GoatCounter 代碼
 │   └── policies.js        中央補助規則、22 縣市生育獎勵、托育查詢連結（都附來源與查證日期）
 ├── models/                Model 類別：狀態與規則，不碰 DOM
 │   ├── apiClient.js       ApiClient：和後端溝通的基底類別（GET／POST、錯誤處理）
@@ -77,7 +76,6 @@ src/
 │   ├── logModel.js        LogModel：紀錄的 localStorage 存取、統計、生長資料、備份
 │   ├── resourceModel.js   ResourceModel：補助試算 estimate()、縣市切換、托育據點篩選
 │   ├── feedbackModel.js   FeedbackModel extends ApiClient：回報的驗證規則、送出方式
-│   ├── visitModel.js      VisitModel：瀏覽人次（GoatCounter），不經過後端
 │   └── knowledgeModel.js  KnowledgeModel extends ApiClient：衛教知識讀取與投稿
 ├── views/                 View 類別：只負責畫面，操作透過 handlers 回報
 │   ├── babyMesh.js        BabyMesh extends THREE.Group：用基本形狀拼出寶寶（之後可換成 .glb）
@@ -140,16 +138,6 @@ node scripts/childcare-csv-to-json.mjs 名冊.csv --geocode
 後端另外可以設定 `LINE_CHANNEL_TOKEN`、`LINE_ADMIN_USER_ID`，有新回報時推播到管理員的 LINE（見後端 `application.properties`）。
 
 GitHub Pages 部署時，到 GitHub repo 的 Settings → Secrets and variables → Actions → **Variables** 新增同名變數，workflow 打包時會帶進去。
-
-## 瀏覽人次
-
-首頁頁尾顯示全站累計瀏覽人次，用 [GoatCounter](https://www.goatcounter.com/) 統計，不經過後端，Azure SQL 暫停時照常運作。
-
-1. 到 GoatCounter 註冊，記下自己填的 Code
-2. 在它的 Settings 勾選「Allow adding visitor counts on your website」並儲存
-3. 把 Code 填進 `src/data/siteConfig.js` 的 `GOATCOUNTER_CODE`，推送後生效
-
-同一個人 8 小時內看好幾頁只算一次；在本機開發不計數。數字有快取，更新可能晚幾小時。代碼留空、還沒有資料或連不上時，首頁不顯示這一行。
 
 ## Google 搜尋
 
