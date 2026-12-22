@@ -1,0 +1,39 @@
+name: 每日檢查資料來源
+
+on:
+  schedule:
+    - cron: '17 22 * * *' # UTC 22:17 = 臺灣時間每天早上 6:17（GitHub 忙碌時可能晚一點）
+  workflow_dispatch:
+
+permissions:
+  contents: write # 把檢查結果提交回 repo
+  actions: write # 觸發網站部署
+
+concurrency:
+  group: check-sources
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-sources.mjs
+      - name: 提交結果
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add scripts/source-state.json public/data/updates.json
+          git commit -m '每日檢查資料來源'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      # 機器人的推送不會自動觸發部署，所以在這裡手動觸發
+      - name: 重新部署網站
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main -R "$GITHUB_REPOSITORY"
