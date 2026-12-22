@@ -78,7 +78,7 @@ erDiagram
 - **審閱欄位**：記錄誰、哪天審過內容。發布但沒填審閱者時，表單會提醒。
 - **樂觀鎖 `version`**：兩個人同時編輯同一筆時，後存的人會被擋下並提示重新載入，不會互相覆蓋。
 - **稽核紀錄**：每次新增、修改、改狀態、刪除、登入成功與失敗都會記錄，只新增不修改。
-- **資料表由 Flyway 管理**：`db/migration/V1__schema.sql` 建表、`V2__seed.sql` 放初始資料。之後要改結構請新增 `V3__xxx.sql`，不要改已經執行過的檔案。
+- **資料表由 Flyway 管理**：`db/migration/V1__schema.sql` 建表、`V2__seed.sql` 放初始資料。之後要改結構請新增下一個版本號的檔案，不要改已經執行過的檔案；`db/sqlserver/` 是 Azure SQL 版，要同步新增。
 
 ## API
 
@@ -122,6 +122,10 @@ erDiagram
 - 登入失敗會寫入稽核紀錄與伺服器日誌
 
 可以再加的：登入失敗次數限制、多個管理員帳號存資料庫、日誌送到 ELK / Wazuh 做告警。
+
+## 上架到 Azure
+
+App Service + Azure SQL 的步驟、環境變數和免費額度注意事項見 [AZURE.md](AZURE.md)。
 
 ## 改用 PostgreSQL
 

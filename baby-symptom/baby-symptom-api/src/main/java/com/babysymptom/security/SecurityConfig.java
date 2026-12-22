@@ -3,6 +3,7 @@ package com.babysymptom.security;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,8 +31,9 @@ import java.util.List;
 public class SecurityConfig {
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
-    /** H2 主控台：只給管理員，需要放寬 iframe 與 CSRF 設定，所以獨立一組規則 */
+    /** H2 主控台：只給管理員，需要放寬 iframe 與 CSRF 設定，所以獨立一組規則；主控台關閉時（Azure）不建立 */
     @Bean
+    @ConditionalOnProperty(name = "spring.h2.console.enabled", havingValue = "true")
     @Order(1)
     SecurityFilterChain h2ConsoleChain(HttpSecurity http) throws Exception {
         http.securityMatcher(PathRequest.toH2Console())

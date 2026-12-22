@@ -58,6 +58,16 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Azure SQL / SQL Server：只有啟用 azure 設定檔（SPRING_PROFILES_ACTIVE=azure）時才會用到 -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-sqlserver</artifactId>
+        </dependency>
         <!-- 之後改用 PostgreSQL 時，取消註解這兩個
         <dependency>
             <groupId>org.postgresql</groupId>
