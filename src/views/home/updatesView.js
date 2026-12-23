@@ -10,13 +10,13 @@ export class UpdatesView {
   }
 
   /** @param data public/data/updates.json 的內容 */
-  render({ checkedAt, total, reached, log }) {
+  render({ checkedAt, log }) {
     if (log?.length) {
       this.els.log.replaceChildren(...log.slice(0, SHOW).map((x) => el('li', {}, el('time', { dateTime: x.date }, x.date), el('span', {}, x.text))));
     }
     if (checkedAt) {
-      const when = new Date(checkedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'long', timeStyle: 'short' });
-      this.els.checked.textContent = `上次自動檢查：${when}，${total} 個來源中有 ${reached} 個連得到。`;
+      const when = new Date(checkedAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'long' });
+      this.els.checked.textContent = `上次檢查資料來源：${when}`;
       this.els.checked.hidden = false;
     }
   }

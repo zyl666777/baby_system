@@ -1,4 +1,6 @@
-// 每日檢查參考來源有沒有變動，結果寫到 public/data/updates.json 給網頁顯示。
+// 每日檢查參考來源有沒有變動。
+//   給訪客看的：public/data/updates.json，只有檢查時間和新增的資料來源
+//   給維護者看的：連不上、內容有變動，寫在 GitHub Actions 的執行摘要和 scripts/source-state.json，不會出現在網頁上
 // 用法：node scripts/check-sources.mjs
 //
 // 只負責「發現變動」，不會自動改寫衛教內容；內容要不要跟著改，由人看過再決定。
@@ -7,11 +9,11 @@
 //   expect 頁面裡一定會有的字，用來分辨真正的內容和錯誤頁、驗證頁
 //   until  只比對這一行之前的文字，用來略過文末每次都不同的推薦文章（要和頁面上的整行文字相同）
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const LOG_LIMIT = 20;
-const FAILS_BEFORE_LOG = 3; // 連續幾天連不上才寫進紀錄，避免對方網站短暫維護就誤報
+const FAILS_BEFORE_NOTICE = 3; // 連續幾次連不上才提醒維護者，避免對方網站短暫維護就誤報
 const TIMEOUT_MS = 30_000;
 const HEADERS = {
   'User-Agent': 'Mozilla/5.0 (compatible; source-check/1.0)',
@@ -65,13 +67,14 @@ async function fingerprintWithRetry(source, retryMs) {
 
 /**
  * @param {{ sources: object[], state: object, updates: object, now?: Date, retryMs?: number, gapMs?: number }} input
- * @returns {Promise<{ state: object, updates: object, results: object[] }>}
+ * @returns {Promise<{ state: object, updates: object, results: object[], notices: string[] }>} notices 只給維護者看，不可寫進 updates
  */
 export async function run({ sources, state, updates, now = new Date(), retryMs = 5000, gapMs = 1000 }) {
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(now);
   const firstRun = Object.keys(state).length === 0; // 第一次只建立基準，不把既有來源都寫成「新增」
   const next = {};
-  const entries = [];
+  const entries = []; // 會公開在網頁上
+  const notices = [];
   const results = [];
 
   for (const source of sources) {
@@ -83,30 +86,28 @@ export async function run({ sources, state, updates, now = new Date(), retryMs =
       const changed = Boolean(entry.hash) && entry.hash !== hash;
       if (changed) {
         entry.changedAt = date;
-        entries.push({ date, text: `來源內容有變動：${source.title}（${source.publisher}），待確認` });
+        notices.push(`來源內容有變動，請確認網站內容要不要跟著改：${source.title}（${source.publisher}）${source.url}`);
       }
       entry.hash = hash;
       entry.fails = 0;
       results.push({ id: source.id, result: changed ? 'changed' : 'ok' });
     } catch (err) {
       entry.fails += 1;
-      if (entry.fails === FAILS_BEFORE_LOG) entries.push({ date, text: `來源連續 ${FAILS_BEFORE_LOG} 次連不上：${source.title}（${source.publisher}）` });
+      if (entry.fails >= FAILS_BEFORE_NOTICE) notices.push(`來源連續 ${entry.fails} 次連不上，請用瀏覽器開開看（有些網站只擋國外的自動檢查）：${source.title}（${source.publisher}）${source.url}`);
       results.push({ id: source.id, result: 'failed', reason: err.cause?.code ?? err.message });
     }
     next[source.id] = entry;
     await wait(gapMs);
   }
 
-  const reached = results.filter((r) => r.result !== 'failed').length;
-  if (reached === 0) throw new Error('全部來源都連不上，這次不更新檢查時間');
+  if (results.every((r) => r.result === 'failed')) throw new Error('全部來源都連不上，這次不更新檢查時間');
 
   return {
     state: next,
     results,
+    notices,
     updates: {
       checkedAt: now.toISOString(),
-      total: sources.length,
-      reached,
       log: [...entries, ...(updates.log ?? [])].slice(0, LOG_LIMIT),
     },
   };
@@ -135,5 +136,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await writeFile(files.state, JSON.stringify(out.state, null, 2) + '\n');
   await writeFile(files.updates, JSON.stringify(out.updates, null, 2) + '\n');
   for (const r of out.results) console.log(`${r.result.padEnd(8)}${r.id}${r.reason ? `：${r.reason}` : ''}`);
-  console.log(`連得到 ${out.updates.reached}／${out.updates.total} 個來源`);
+  const summary = `連得到 ${out.results.filter((r) => r.result !== 'failed').length}／${out.results.length} 個來源`;
+  console.log(summary);
+  for (const text of out.notices) console.log(process.env.GITHUB_ACTIONS ? `::warning::${text}` : `注意：${text}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, [`### ${summary}`, '', ...out.notices.map((text) => `- ${text}`), ''].join('\n'));
+  }
 }
