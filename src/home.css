@@ -20,11 +20,19 @@ h1:focus,h2:focus{outline:none}
 .side a{text-decoration:none}
 .side :focus-visible,footer :focus-visible{outline-color:var(--paper)}
 .brand{display:inline-block;font-weight:900;padding-block:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 10px;margin-right:-10px;border:0;border-radius:2px;background:none;color:inherit;font:inherit;font-size:var(--note);cursor:pointer}
+.toggle:hover{background:#34302B}
+.toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
 .menu a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 4px;border-radius:2px}
 .menu a:hover{text-decoration:underline;text-underline-offset:.3em}
 .menu a[aria-current]{background:var(--clay);color:#fff;font-weight:700}
+.tools a[aria-current]{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:.3em}
 .side .tools,.side .note{display:none}
+.on-page .side .tools{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px;border-top:1px solid #4A4640;padding-top:8px}
+.on-page .side .tools a{padding-block:8px}
+body.side-closed .side .menu,body.side-closed .side .tools,body.side-closed .side .note{display:none}
 
 /* 一次只顯示一個區塊：網址的 # 指到哪個就顯示哪個，沒有就顯示首頁。舊瀏覽器不支援 :has 時照樣全部列出 */
 main>section{padding:36px 20px 48px;scroll-margin-top:100vh}
@@ -32,6 +40,14 @@ main>section{padding:36px 20px 48px;scroll-margin-top:100vh}
   main>section:not(:target){display:none}
   main:not(:has(>section:target))>#home{display:grid}
 }
+
+/* 功能頁：填滿導覽列以外的畫面，在頁面裡面捲動 */
+main>.page{display:none;position:relative;padding:0;max-width:none}
+main>.page:target{display:block}
+.page iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.page .note{padding:36px 20px}
+.page.ready .note{display:none}
+.on-page footer{display:none}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 24px;border:2px solid var(--clay);border-radius:2px;background:var(--clay);color:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--clay-dark);border-color:var(--clay-dark)}
@@ -104,7 +120,11 @@ footer a{text-decoration:none;padding-block:10px}
 footer a:hover{text-decoration:underline}
 .side .note,footer .note{color:#C9C3B8}
 
-@media(max-width:999px){body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}}
+@media(max-width:999px){body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
+  .on-page{height:100vh;height:100dvh}
+  .on-page main{display:flex;min-height:0}
+  main>.page:target{flex:1}
+  .side-closed .side{padding-block:4px}}
 @media(min-width:720px){
   .side{padding-inline:40px}
   .menu{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -125,8 +145,16 @@ footer a:hover{text-decoration:underline}
   .brand{padding:6px 12px}
   .menu{grid-template-columns:none;margin-top:20px}
   .menu a{justify-content:flex-start;padding-inline:12px}
-  .side .tools{display:grid;margin-top:auto;border-top:1px solid #4A4640;padding-top:12px}
-  .side .tools a{padding:6px 12px}
+  .side-closed{grid-template-columns:64px minmax(0,1fr)}
+  .side-closed .side{padding:16px 4px}
+  .side-closed .brand{display:none}
+  .toggle{margin-right:-4px}
+  body:not(.side-closed) .toggle svg{display:none}
+  .side-closed .toggle{flex:1;flex-direction:column;justify-content:center;gap:2px;margin:0;padding:8px 0}
+  .bar .brand{white-space:nowrap;padding-right:0}
+  main>.page{height:100vh}
+  .side .tools,.on-page .side .tools{display:grid;gap:0;margin-top:auto;border-top:1px solid #4A4640;padding-top:12px}
+  .side .tools a,.on-page .side .tools a{padding:6px 12px}
   .side .tools a:hover{text-decoration:underline;text-underline-offset:.3em}
   .side .note{display:block;padding:12px 12px 0}
   footer{display:none}

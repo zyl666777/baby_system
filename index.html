@@ -18,11 +18,14 @@
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
-<!-- 左側目錄：每個項目對應右邊 main 裡同 id 的 section，一次只顯示一個（切換寫在 home.css 的 :target） -->
+<!-- 左側目錄：每個項目對應右邊 main 裡同 id 的 section，一次只顯示一個（切換寫在 home.css 的 :target）。右上角按鈕可以收起 -->
 <header class="side">
-  <a class="brand" href="#home">寶寶症狀 3D 圖解</a>
+  <div class="bar">
+    <a class="brand" href="#home">寶寶症狀 3D 圖解</a>
+    <button class="toggle" id="toggle" type="button" aria-expanded="true" aria-controls="menu tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span>收起</span></button>
+  </div>
   <nav class="menu" id="menu" aria-label="目錄"><a href="#home" aria-current="true">首頁</a><a href="#use">有哪些內容</a><a href="#limit">衛教說明</a><a href="#who">資料來源</a><a href="#updates">最近更新</a><a href="#talk">即時資訊</a></nav>
-  <nav class="tools" aria-label="網站頁面"><a href="./symptoms.html">症狀圖解</a><a href="./log.html">寶寶紀錄</a><a href="./resources.html">衛教資源</a><a href="./rop.html">ROP 眼球</a></nav>
+  <nav class="tools" id="tools" aria-label="網站頁面"><a href="./symptoms.html">症狀圖解</a><a href="./log.html">寶寶紀錄</a><a href="./resources.html">衛教資源</a><a href="./rop.html">ROP 眼球</a></nav>
   <p class="note">內容僅供參考，不能取代醫師診斷。</p>
 </header>
 
@@ -91,6 +94,12 @@
     <div id="status" role="status" tabindex="-1" hidden></div>
   </form>
 </section>
+
+<!-- 功能頁：點連結時由 pagesView.js 把 data-src 的頁面放進來，留在同一頁 -->
+<section class="page" id="open-symptoms" data-src="./symptoms.html" aria-label="症狀圖解"><p class="note">正在打開症狀圖解…</p></section>
+<section class="page" id="open-log" data-src="./log.html" aria-label="寶寶紀錄"><p class="note">正在打開寶寶紀錄…</p></section>
+<section class="page" id="open-resources" data-src="./resources.html" aria-label="衛教資源"><p class="note">正在打開衛教資源…</p></section>
+<section class="page" id="open-rop" data-src="./rop.html" aria-label="ROP 眼球"><p class="note">正在打開 ROP 眼球…</p></section>
 </main>
 
 <footer>
