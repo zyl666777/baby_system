@@ -6,7 +6,7 @@ const PAGE = { w: 794, h: 1123, margin: 48 }; // A4，96 dpi
 const SCALE = 2; // 輸出解析度
 const MAX_PIXELS = 16_000_000; // 手機瀏覽器的 canvas 面積上限
 const FONT = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif";
-const COLOR = { text: '#2d2a26', muted: '#6b645c', line: '#ddd5cb', brand: '#2f7d74', soft: '#e3f2ef' };
+const COLOR = { text: '#203B30', muted: '#4A6056', line: '#C6D9CD', brand: '#39745A', soft: '#EAF2EC' };
 const INNER = PAGE.w - PAGE.margin * 2;
 
 export class ReportView {

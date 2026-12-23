@@ -14,7 +14,7 @@ select, input[type='search'] {
 a { color: var(--accent); }
 .tag {
   display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px;
-  background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap;
+  background: var(--block); color: var(--muted); border: 1px solid var(--line); white-space: nowrap;
 }
 .tag.warn { background: #fff4e0; color: #8a5a00; border-color: #f3d9a4; }
 .tag.tiny { font-size: 0.68rem; padding: 0 6px; margin-left: 6px; vertical-align: middle; }
@@ -30,7 +30,7 @@ a { color: var(--accent); }
 
 /* 縣市生育獎勵 */
 .bonus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-.bonus { background: var(--bg); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.bonus { background: var(--block); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
 .bonus strong { font-size: 1.05rem; }
 
 /* 試算 */
@@ -40,7 +40,7 @@ a { color: var(--accent); }
   display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px;
   border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: 0.9rem;
 }
-.calc-form label:has(input:checked) { border-color: var(--accent); background: #eef3fd; color: var(--accent); }
+.calc-form label:has(input:checked) { border-color: var(--accent); background: var(--block); color: var(--accent); }
 .calc-form input { accent-color: var(--accent); margin: 0; }
 .calc-result { border-top: 1px solid var(--line); padding-top: 4px; }
 .calc-block h3 { margin-top: 12px; }
@@ -55,7 +55,7 @@ a { color: var(--accent); }
 .map { height: 440px; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; z-index: 0; }
 .facility-list { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .facility { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-.facility.active { border-color: var(--accent); box-shadow: 0 0 0 2px #dfe8fb; }
+.facility.active { border-color: var(--accent); box-shadow: 0 0 0 2px #F8DDE2; }
 .facility-main {
   all: unset; display: flex; flex-direction: column; gap: 3px; cursor: pointer; width: 100%;
 }
@@ -104,7 +104,7 @@ a { color: var(--accent); }
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px;
 }
 .county-health li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 8px; font-size: 0.9rem; }
-.county-health li.on { background: #e3f2ef; font-weight: 600; }
+.county-health li.on { background: #F8DDE2; font-weight: 600; }
 .county-health a { font-size: 0.82rem; white-space: nowrap; }
 
 /* 生育獎勵和找保母疊在同一欄 */

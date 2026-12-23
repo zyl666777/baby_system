@@ -33,7 +33,7 @@
 - JPA Entity（`Symptom`、`Feedback`、`KnowledgeArticle` 等），用 `@Version` 做樂觀鎖，避免兩位管理員同時修改互相覆蓋
 
 **CSS**
-- 衛教風格的柔和配色（綠、藍、米白），不用紅色警示色；主要顏色用 CSS 變數（`--bg`、`--accent` 等）
+- 衛教風格的柔和配色（綠、白、淺粉），不用紅色警示色；主要顏色用 CSS 變數（`--bg`、`--accent` 等）
 - 卡片版面用 CSS Grid（`auto-fit` + `minmax`），手機寬度改為單欄
 - 下方跑馬燈固定在視窗底部（`position: fixed`）
 - 嬰兒紀錄卡的 `@media print`：列印時只印紀錄卡

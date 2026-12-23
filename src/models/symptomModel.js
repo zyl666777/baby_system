@@ -2,8 +2,8 @@
 import { parts, CARE_NOTE, symptoms as localSymptoms } from '../data/symptoms.js';
 import { sizeAt, pretermCategory, FULL_TERM_WEEKS } from '../data/growth.js';
 
-const SELECT_COLOR = '#5b8def';
-const SYMPTOM_COLOR = '#3fa594'; // 選了症狀時相關部位的顏色（衛教用柔和綠，不代表嚴重程度）
+const SELECT_COLOR = '#EDC4B3';
+const SYMPTOM_COLOR = '#EDC4B3'; // 選了症狀時相關部位的顏色（衛教用柔霧陶土色，不代表嚴重程度）
 
 export class SymptomModel {
   /** 就醫提醒（症狀說明下方的固定段落） */

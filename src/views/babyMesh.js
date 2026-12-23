@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // 之後換成 .glb 模型時，只要模型裡的物件名稱對應到 symptoms.js 的 parts，SceneView 幾乎不用改。
 
 const DIAPER = 0xf6f3ee;
-const ONESIE = 0xa9cce3;
+const ONESIE = 0xb3cdbe;
 
 export class BabyMesh extends THREE.Group {
   /** 足月寶寶的膚色 */

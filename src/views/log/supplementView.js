@@ -18,12 +18,12 @@ const ART = {
   ],
   fortifier: [
     ['path', { d: 'M27 12c0-10 10-10 10 0Z', fill: '#d8b48c' }],
-    ['rect', { x: 19, y: 12, width: 26, height: 8, rx: 2, fill: '#6aa6d8' }],
-    ['rect', { x: 17, y: 20, width: 30, height: 48, rx: 8, fill: '#fff', stroke: '#6aa6d8', 'stroke-width': 2 }],
+    ['rect', { x: 19, y: 12, width: 26, height: 8, rx: 2, fill: '#D98BA0' }],
+    ['rect', { x: 17, y: 20, width: 30, height: 48, rx: 8, fill: '#fff', stroke: '#D98BA0', 'stroke-width': 2 }],
     ['path', { d: 'M18 38h28v22a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7Z', fill: '#f7e7c6' }],
-    ['path', { d: 'M38 34h8M38 42h8M38 50h8', stroke: '#6aa6d8', 'stroke-width': 2 }],
-    ['path', { d: 'M56 26h26v42H56Z', fill: '#8fbce0' }],
-    ['path', { d: 'M56 26h26v6H56Z', fill: '#5f97c6' }],
+    ['path', { d: 'M38 34h8M38 42h8M38 50h8', stroke: '#D98BA0', 'stroke-width': 2 }],
+    ['path', { d: 'M56 26h26v42H56Z', fill: '#ECB3C1' }],
+    ['path', { d: 'M56 26h26v6H56Z', fill: '#CF6480' }],
     ['path', { d: 'M69 42v14M62 49h14', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' }],
   ],
   probiotic: [

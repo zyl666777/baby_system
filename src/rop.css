@@ -23,13 +23,13 @@
 .rop-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .rop-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .rop-seg button, .rop-toggles button, .rop-toggles label { min-height: 44px; }
-.rop-seg button[aria-pressed='true'], .rop-toggles button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: #fff; }
+.rop-seg button[aria-pressed='true'], .rop-toggles button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .rop-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 .rop-toggles label {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line);
   border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.92rem;
 }
-.rop-toggles input { width: 18px; height: 18px; margin: 0; accent-color: var(--danger); }
+.rop-toggles input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .rop-tag {
   display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--danger);
   background: #fbe9e1; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px;
@@ -37,9 +37,9 @@
 .rop-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 .rop-key.ring { background: #ffb300; }
 .rop-key.zone { background: #ffd84a; opacity: 0.7; }
-.rop-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 10px 0 4px; background: #e8e1d8; }
+.rop-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 10px 0 4px; background: #DFEBE4; }
 .rop-bar span { background: #f0a582; }
-.rop-bar i { width: 4px; background: #fff; box-shadow: 0 0 0 1px #d9c9be; }
+.rop-bar i { width: 4px; background: #fff; box-shadow: 0 0 0 1px #C6D9CD; }
 
 @media (max-width: 900px) {
   .rop-wrap { grid-template-columns: 1fr; }

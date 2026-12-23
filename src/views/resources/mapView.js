@@ -69,13 +69,13 @@ export class MapView {
     this.map.invalidateSize();
   }
 
-  /** 據點圓點樣式；選取中的放大並改紅色 */
+  /** 據點圓點樣式；選取中的放大並改粉色 */
   static #markerStyle(active) {
     return {
       radius: active ? 10 : 7,
       color: '#ffffff',
       weight: 2,
-      fillColor: active ? '#c0392b' : '#3d6fd6',
+      fillColor: active ? '#D98BA0' : '#39745A',
       fillOpacity: 0.9,
     };
   }

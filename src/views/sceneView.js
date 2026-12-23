@@ -9,7 +9,7 @@ const CAMERA_VIEWS = {
   preemie: { target: new THREE.Vector3(0, 0.75, 0), pos: new THREE.Vector3(0, 2.3, 7.4) },
 };
 const PREEMIE_SKIN = new THREE.Color(0xeaa49b); // 週數越小，皮膚越紅、越薄
-const DIM = new THREE.Color('#e8e4df');
+const DIM = new THREE.Color('#f3f1ec');
 
 export class SceneView {
   /** 鏡頭移動的緩動曲線（先加速再減速） */
@@ -44,8 +44,8 @@ export class SceneView {
     const c = (this.controls = new OrbitControls(this.camera, this.renderer.domElement));
     Object.assign(c, { enableDamping: true, minDistance: 2, maxDistance: 14, enablePan: false, maxPolarAngle: Math.PI * 0.55 });
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cfc4, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xf7f1ec, 2.1));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.35);
     sun.position.set(3, 7, 5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -169,8 +169,10 @@ export class SceneView {
         const base = m.userData.baseColor;
         m.material.emissive.setRGB(0, 0, 0);
         if (active && colors[id]) {
-          m.material.color.copy(base).lerp(colors[id], 0.6);
-          m.material.emissive.copy(colors[id]).multiplyScalar(0.15);
+          // 皮膚面積大，上色淡一點，標示多個部位時才不會太搶眼
+          const skin = m.userData.isSkin;
+          m.material.color.copy(base).lerp(colors[id], skin ? 0.75 : 0.85);
+          m.material.emissive.copy(colors[id]).multiplyScalar(skin ? 0.04 : 0.08);
         } else if (active && any) {
           m.material.color.copy(base).lerp(DIM, 0.55); // 其他部位淡化
         } else {

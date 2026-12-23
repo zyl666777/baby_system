@@ -5,18 +5,18 @@
   height: var(--ticker-h); overflow: hidden; display: flex; align-items: center;
   font-size: 0.88rem; letter-spacing: 0.03em;
 }
-.ticker-top { background: #2f7d74; color: #fff; }
+.ticker-top { background: #39745A; color: #fff; }
 .ticker-bottom {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  background: #eef6ef; color: #2f5d3a; border-top: 1px solid #d5e8d8;
+  background: #EAF2EC; color: #203B30; border-top: 1px solid #C6D9CD;
 }
 .ticker-label {
   flex: none; height: 100%; display: flex; align-items: center; padding: 0 14px;
   font-weight: 700; white-space: nowrap;
 }
-.ticker-top .ticker-label { background: #25665f; }
+.ticker-top .ticker-label { background: #2C5C47; }
 .ticker-top .ticker-label::before { content: '☎ '; }
-.ticker-bottom .ticker-label { background: #dcebdd; }
+.ticker-bottom .ticker-label { background: #C6D9CD; }
 .ticker-bottom .ticker-label::before { content: '💡 '; }
 
 .ticker-window { flex: 1; overflow: hidden; min-width: 0; }
