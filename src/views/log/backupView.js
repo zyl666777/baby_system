@@ -47,12 +47,18 @@ export class BackupView {
     return window.confirm(message);
   }
 
-  toast(message, isError = false) {
+  /** @param {() => void} [onUndo] 有給就附上「復原」按鈕，並顯示久一點 */
+  toast(message, isError = false, onUndo = null) {
     const t = this.els.toast;
-    t.textContent = message;
+    t.replaceChildren(message);
+    if (onUndo) t.append(el('button', { type: 'button', onclick: onUndo }, '復原'));
     t.className = `toast${isError ? ' err' : ''}`;
     t.hidden = false;
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => (t.hidden = true), 2400);
+    this.toastTimer = setTimeout(() => (t.hidden = true), onUndo ? 8000 : 2400);
+  }
+
+  hideToast() {
+    this.els.toast.hidden = true;
   }
 }

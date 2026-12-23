@@ -4,6 +4,7 @@ import { el } from '../../utils/dom.js';
 
 export class PagesView {
   #sections;
+  #homeTitle = document.title;
 
   /** @param {HTMLElement} main 裡面的 section.page 以 data-src 指定要放的頁面 */
   constructor(main) {
@@ -12,15 +13,21 @@ export class PagesView {
 
   /** 要在 MenuView 之前啟動：先放好 iframe，MenuView 才能把焦點移過去 */
   start() {
-    this.#open();
-    window.addEventListener('hashchange', () => this.#open());
+    this.#update();
+    window.addEventListener('hashchange', () => this.#update());
     document.addEventListener('click', (e) => this.#route(e));
   }
 
-  /** 第一次打開才載入；之後切走再回來，畫面和填到一半的內容都還在 */
-  #open() {
+  #update() {
     const section = this.#sections.find((s) => `#${s.id}` === window.location.hash);
-    if (!section || section.querySelector('iframe')) return;
+    // 分頁標題跟著目前的頁面，書籤和瀏覽紀錄才分得出來
+    document.title = section ? `${section.getAttribute('aria-label')}｜寶寶症狀 3D 圖解` : this.#homeTitle;
+    if (section) this.#open(section);
+  }
+
+  /** 第一次打開才載入；之後切走再回來，畫面和填到一半的內容都還在 */
+  #open(section) {
+    if (section.querySelector('iframe')) return;
     const frame = el('iframe', { title: section.getAttribute('aria-label'), src: section.dataset.src });
     frame.addEventListener('load', () => {
       section.classList.add('ready');

@@ -110,6 +110,13 @@ ul { padding-left: 1.2em; line-height: 1.7; }
   border-radius: 6px;
 }
 
+/* 載入中、載入失敗的提示 */
+.stage-status {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0;
+  width: max-content; max-width: min(320px, calc(100% - 32px)); text-align: center;
+}
+.stage-status[hidden] { display: none; }
+
 .reset {
   position: absolute;
   right: 16px;
@@ -131,6 +138,8 @@ ul { padding-left: 1.2em; line-height: 1.7; }
 }
 .panel-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .see-doctor { color: var(--c); }
+
+.panel h2:focus { outline: none; }
 
 /* 相關部位標籤、依情況就醫 */
 .part-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }

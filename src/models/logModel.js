@@ -75,8 +75,17 @@ export class LogModel {
     this.#save();
   }
 
+  /** 刪除一筆，回傳刪掉的紀錄，復原時交給 restoreEvent */
   deleteEvent(id) {
+    const removed = this.data.events.find((e) => e.id === id);
     this.data.events = this.data.events.filter((e) => e.id !== id);
+    this.#save();
+    return removed;
+  }
+
+  restoreEvent(ev) {
+    this.data.events.push(ev);
+    this.data.events.sort((a, b) => a.t.localeCompare(b.t));
     this.#save();
   }
 
@@ -154,8 +163,17 @@ export class LogModel {
     return true;
   }
 
+  /** 刪除一筆，回傳刪掉的紀錄，復原時交給 restoreGrowth */
   deleteGrowth(id) {
+    const removed = this.data.growth.find((g) => g.id === id);
     this.data.growth = this.data.growth.filter((g) => g.id !== id);
+    this.#save();
+    return removed;
+  }
+
+  restoreGrowth(rec) {
+    this.data.growth.push(rec);
+    this.data.growth.sort((a, b) => a.date.localeCompare(b.date));
     this.#save();
   }
 

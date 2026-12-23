@@ -2,6 +2,7 @@
 // 這裡沒有畫面細節，也沒有資料規則，只負責串接。
 import { SymptomModel } from '../models/symptomModel.js';
 import { SceneView } from '../views/sceneView.js';
+import { LoadingView } from '../views/loadingView.js';
 import { ListView } from '../views/listView.js';
 import { PanelView } from '../views/panelView.js';
 import { CompareView } from '../views/compareView.js';
@@ -21,9 +22,16 @@ export class SymptomController {
 
   /** 讀取症狀資料（後端或本機）後建立 Controller 並開始 */
   static async start() {
-    const app = new SymptomController(await SymptomModel.load());
-    app.#init();
-    return app;
+    const loading = new LoadingView({ status: byId('stageStatus'), list: byId('symptomList') });
+    try {
+      const app = new SymptomController(await SymptomModel.load());
+      app.#init();
+      loading.done();
+      return app;
+    } catch (err) {
+      loading.fail(); // 例如瀏覽器不支援 3D，不能一直停在「載入中」
+      throw err;
+    }
   }
 
   /** @param {object[]} symptoms */
@@ -94,6 +102,7 @@ export class SymptomController {
     this.#model.selectSymptom(id);
     this.#scene.focusParts(this.#model.selectedSymptom.parts);
     this.#renderAll();
+    this.#panel.reveal();
   }
 
   clear() {

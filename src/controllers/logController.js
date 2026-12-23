@@ -71,6 +71,14 @@ export class LogController {
     this.#backup.toast(msg, isError);
   }
 
+  /** 刪除後的提示，附「復原」按鈕 */
+  #toastUndo(msg, restore) {
+    this.#backup.toast(msg, false, () => {
+      restore();
+      this.#toast('已復原');
+    });
+  }
+
   // ---------- 建立 View，接上操作 ----------
   #createViews() {
     const model = this.#model;
@@ -134,9 +142,16 @@ export class LogController {
       { stats: $('#todayStats'), since: $('#sinceFeed'), timeline: $('#timeline'), week: $('#week') },
       {
         onDelete: (id) => {
-          model.deleteEvent(id);
-          this.#renderRecords();
-          this.#renderCard();
+          const removed = model.deleteEvent(id);
+          const render = () => {
+            this.#renderRecords();
+            this.#renderCard();
+          };
+          render();
+          this.#toastUndo(`已刪除 ${hhmm(new Date(removed.t))} ${LogController.describe(removed)}`, () => {
+            model.restoreEvent(removed);
+            render();
+          });
         },
       },
     );
@@ -156,9 +171,16 @@ export class LogController {
           this.#renderGrowth();
         },
         onDelete: (id) => {
-          model.deleteGrowth(id);
-          this.#renderGrowth();
-          this.#renderCard();
+          const removed = model.deleteGrowth(id);
+          const render = () => {
+            this.#renderGrowth();
+            this.#renderCard();
+          };
+          render();
+          this.#toastUndo(`已刪除 ${removed.date} 的生長紀錄`, () => {
+            model.restoreGrowth(removed);
+            render();
+          });
         },
       },
       GROWTH_METRICS,
@@ -284,6 +306,7 @@ export class LogController {
     } catch {
       return this.#toast('檔案格式不正確', true);
     }
+    this.#backup.hideToast(); // 資料整批換掉後，先前的「復原」不能再按
     if (!this.#backup.confirm('匯入會取代目前這台裝置上的所有紀錄，確定嗎？')) return;
     this.#model.replaceAll(data);
     this.#renderAll();
@@ -291,6 +314,7 @@ export class LogController {
   }
 
   #clear() {
+    this.#backup.hideToast();
     if (!this.#backup.confirm('確定要清除這台裝置上的所有紀錄嗎？建議先匯出備份。')) return;
     this.#model.clear();
     this.#renderAll();

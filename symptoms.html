@@ -40,7 +40,7 @@
           </div>
           <p class="muted" id="modeHint">點寶寶身上的部位，或從下方清單選一個症狀。</p>
         </header>
-        <ul class="symptom-list" id="symptomList"></ul>
+        <ul class="symptom-list" id="symptomList"><li class="empty">載入中…</li></ul>
         <p class="disclaimer">
           本頁為衛教示範，內容僅供參考，不能取代醫師診斷。請依照醫囑與護理師的出院衛教照護寶寶，依情況就醫。
         </p>
@@ -50,6 +50,7 @@
         <div id="viewport"></div>
         <div id="labels" class="labels"></div>
         <div id="tooltip" class="tooltip" hidden></div>
+        <p id="stageStatus" class="stage-status" role="status">正在載入症狀圖解…</p>
 
         <section id="compare" class="compare" hidden>
           <label class="weeks">

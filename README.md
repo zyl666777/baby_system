@@ -83,9 +83,10 @@ src/
 │   ├── listView.js        症狀篩選與清單
 │   ├── panelView.js       右側說明面板
 │   ├── compareView.js     模式切換、早產兒對比卡
+│   ├── loadingView.js     症狀圖解的「載入中」與載入失敗提示
 │   ├── log/               紀錄頁的各區塊（寶寶資料、快速紀錄、營養品圖卡、今天、生長、備份）
 │   ├── resources/         育兒資源頁：政策表、試算、Leaflet 地圖、據點清單
-│   └── shared/            共用元件：「回報資訊錯誤」與「分享衛教知識」對話框、InfoTicker 上下跑馬燈
+│   └── shared/            共用元件：「回報資訊錯誤」與「分享衛教知識」對話框、InfoTicker 上下跑馬燈、embedded（放在首頁右側時藏起頁內導覽）
 ├── controllers/           Controller 類別：接收操作 → 更新 Model → 叫 View 重畫
 │   ├── symptomController.js   SymptomController
 │   ├── logController.js       LogController

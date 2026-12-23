@@ -34,6 +34,16 @@ export class PanelView {
     ].filter(Boolean));
   }
 
+  /** 手機版的說明在清單上方，選了症狀後捲過去，不然像沒反應；電腦版說明就在旁邊，不捲動 */
+  reveal() {
+    if (!window.matchMedia('(max-width: 900px)').matches) return;
+    const heading = this.el.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true }); // 讓螢幕報讀接著讀說明
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  }
+
   /** 居家照護圖卡：圖片在 public/care，文字照樣是網頁文字，搜尋和螢幕報讀都讀得到 */
   static #careCard({ art, text }) {
     return el('li', {},
