@@ -16,12 +16,12 @@
   },
   "tmuh-preemie": {
     "hash": "16c9650658bbe03e",
-    "fails": 0,
+    "fails": 1,
     "changedAt": null
   },
   "ntuh-rop": {
     "hash": "a608ed2db76dc6f7",
-    "fails": 1,
+    "fails": 2,
     "changedAt": null
   },
   "fenton-2013": {
