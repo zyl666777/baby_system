@@ -20,6 +20,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -66,6 +67,7 @@ public class SecurityConfig {
             .csrf(c -> c.ignoringRequestMatchers(antMatcher(HttpMethod.POST, "/api/feedback"),
                     antMatcher(HttpMethod.POST, "/api/knowledge/submissions")))
             .formLogin(f -> f.defaultSuccessUrl("/admin/", true))
+            .addFilterBefore(new LoginStyleFilter(), CsrfFilter.class) // 登入頁配色
             .logout(l -> l.logoutSuccessUrl("/login?logout"))
             .cors(Customizer.withDefaults())
             // API 沒登入時回 401，而不是轉址到登入頁

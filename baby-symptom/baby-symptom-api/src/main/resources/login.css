@@ -1,0 +1,47 @@
+/* 登入頁樣式：由 LoginStyleFilter 取代 Spring Security 內建的 /default-ui.css。色票和 static/admin/admin.css 相同 */
+:root {
+  --bg: #FBFDFB; --surface: #ffffff; --text: #203B30; --muted: #4A6056; --line: #C6D9CD; --field: #7C8F84;
+  --accent: #39745A; --accent-dark: #2C5C47;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; padding: 12vh 16px 40px; line-height: 1.5;
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  color: var(--text);
+  background: radial-gradient(1000px 420px at 0% -10%, #FBEDEF 0%, transparent 60%),
+    radial-gradient(1000px 420px at 100% -10%, #EAF2EC 0%, transparent 60%), var(--bg);
+}
+h2 { margin: 0 0 20px; font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); }
+
+.login-form, .logout-form, .default-form {
+  width: 100%; max-width: 380px; margin: 0 auto 24px; padding: 28px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(32, 59, 48, .06);
+}
+.login-form p:last-of-type { margin-bottom: 20px; }
+
+input[type='text'], input[type='password'] {
+  width: 100%; padding: 11px 12px; font: inherit; color: inherit;
+  background: #fff; border: 1px solid var(--field); border-radius: 10px;
+}
+input::placeholder { color: #66786E; }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(57, 116, 90, .2); }
+
+button {
+  width: 100%; min-height: 48px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #fff;
+}
+button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 登入失敗用紅色，登出成功用綠色 */
+.alert { padding: 10px 14px; margin-bottom: 16px; border: 1px solid; border-radius: 10px; }
+.alert.alert-danger { color: #A12A1F; background: #FDECEA; border-color: #F3CDC8; }
+.alert.alert-success { color: var(--accent-dark); background: #EAF2EC; border-color: var(--line); }
+
+/* 只給螢幕報讀的文字 */
+.screenreader {
+  position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0);
+}

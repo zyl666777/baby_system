@@ -134,9 +134,11 @@ export class SceneView {
   // ---------- 給 Controller 呼叫的方法 ----------
   resize() {
     const { clientWidth: w, clientHeight: h } = this.els.viewport;
+    if (!w || !h) return;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera); // 改尺寸會清空畫布，馬上重畫才不會閃一下
   }
 
   setMode(mode) {

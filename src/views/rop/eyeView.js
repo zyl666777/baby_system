@@ -53,7 +53,6 @@ export class EyeView {
     this.els = els;
     this.state = { stage: 3, aMax: 1.6, plus: false, mark: true, showLabels: true };
     this.anchors = {};
-    this.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.#setupScene();
     this.#buildAnatomy();
     this.#setupLabels();
@@ -82,6 +81,7 @@ export class EyeView {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera); // 改尺寸會清空畫布，馬上重畫才不會閃一下
   }
 
   #setupScene() {
@@ -329,7 +329,6 @@ export class EyeView {
   }
 
   #tick() {
-    this.mats.outline.opacity = this.reduceMotion ? 1 : 0.55 + 0.45 * Math.sin(performance.now() / 320);
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.#placeLabels();
