@@ -130,7 +130,7 @@ $env:ASSISTANT_ENABLED = "true"
 
 - 真正的費用上限請在 Anthropic Console 設定，這裡的次數限制只是第一道。
 - 本站不把問題存進資料庫，也不寫進日誌；Anthropic 端的資料保留依它的政策（預設模型需要保留 30 天）。
-- 文章在 `src/main/resources/assistant/articles.json`，由前端專案的 `scripts/export-assistant-guide.mjs` 產生，不要直接改。
+- 文章在 `src/main/resources/assistant/articles.json`，由前端專案的 `scripts/export-assistant-guide.mjs` 產生，不要直接改。目前是空的，因為助理只開放計算矯正年齡。
 
 ## 資安設計（藍隊重點）
 

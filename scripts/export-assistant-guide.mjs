@@ -1,5 +1,5 @@
 // 把 src/data/preemieGuide.js 匯出成後端用的 JSON：node scripts/export-assistant-guide.mjs [--check]
-// 改了衛教內容就要重跑；--check 只檢查兩邊是否一致，不一致時結束代碼為 1。
+// 只匯出目前開放的主題（ACTIVE_TOPICS），所以全部停用時是空的。改了衛教內容或開放的主題就要重跑；--check 只檢查兩邊是否一致，不一致時結束代碼為 1。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { GUIDE } from '../src/data/preemieGuide.js';
 

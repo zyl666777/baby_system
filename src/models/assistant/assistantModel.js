@@ -3,7 +3,7 @@
 // 答案一律引用 data/preemieGuide.js 的原文，不會自己生成內容。用哪些工具有兩種決定方式：
 // 有開啟 Claude 時由它判讀（#planFrom），沒開啟或失敗時用規則（#plan）。
 // 危險徵兆先用規則檢查，在送出任何文字之前就攔下；Claude 只能再多攔，不能取消。
-import { GUIDE } from '../../data/preemieGuide.js';
+import { GUIDE, STARTERS, topicOf } from '../../data/preemieGuide.js';
 import { correctedAge, parseIsoDay, today } from './correctedAge.js';
 import { Retriever } from './retriever.js';
 import { BOUNDARY_TEXT, dropNegated, findBoundary, findWarning, UNSURE_TEXT, WARNINGS } from './safety.js';
@@ -17,11 +17,14 @@ const OTHER_TOPIC = /副食品|疫苗|預防針|發展|翻身|rop|視網膜|眼|
 const ASK_STAGE = /期(是|的)?(什麼|怎樣|怎麼樣|意思|代表|樣子)|什麼(是|叫)[^。?!]{0,12}\d期/;
 const FOLLOW_UP = /^(那|這|它|所以|還有|然後)/;
 const MAX_MODEL_STAGE = 3; // rop.html 的模型只畫到第 3 期
+const PARTLY_TEXT = '你問的其他部分，這裡目前不能回答，請問寶寶的醫師或護理師。';
 const LEVELS = { EMERGENCY: 'emergency', URGENT: 'urgent', EYE: 'eye' };
 const BOUNDARIES = { MEDICINE: 'medicine', JUDGE: 'judge' };
 
 export class AssistantModel {
-  #retriever = new Retriever(GUIDE);
+  #articles;
+  #topics;
+  #retriever;
   #now;
   #reader;
   #slots = {};
@@ -31,8 +34,12 @@ export class AssistantModel {
   /**
    * @param {{ read(question: string, previousArticle: string|null): Promise<object|null> }|null} reader null 代表只用規則
    * @param {() => Date} now 測試時可以固定今天的日期
+   * @param {object[]} articles 能回答的文章；空的代表只計算矯正年齡
    */
-  constructor(reader = null, now = () => new Date()) {
+  constructor(reader = null, now = () => new Date(), articles = GUIDE) {
+    this.#articles = articles;
+    this.#topics = new Set(articles.map((a) => topicOf(a.id)));
+    this.#retriever = new Retriever(articles);
     this.#reader = reader;
     this.#now = now;
   }
@@ -47,7 +54,7 @@ export class AssistantModel {
     if (warning) return this.#warn(warning);
     const plan = this.#plan(q);
     // 點選現成的問題時已經知道是哪一題，不用送出去
-    const known = GUIDE.some((a) => a.title === input);
+    const known = STARTERS.includes(input) || this.#articles.some((a) => a.title === input);
     const reading = known ? null : await this.#reader?.read(input, this.#lastArticle?.id ?? null);
     if (!reading) return this.#run(q, plan);
     if (LEVELS[reading.intent]) return this.#warn(LEVELS[reading.intent]);
@@ -77,7 +84,7 @@ export class AssistantModel {
       stage,
       boundary: findBoundary(q),
       age: canCalculate(slots) || wantsAge || (this.#waitingForAge && hasSlots),
-      model: WANT_MODEL.test(q),
+      model: this.#topics.has('rop') && WANT_MODEL.test(q),
       // 只是在給生日和週數時，不用再查資料
       search: !(canCalculate(slots) || wantsAge || (this.#waitingForAge && hasSlots)) || OTHER_TOPIC.test(q),
     };
@@ -92,7 +99,7 @@ export class AssistantModel {
     const slots = { ...read, ...rules.slots };
     if (birth != null || due != null) delete slots.badDate;
     const hasSlots = slots.birth != null || slots.due != null || slots.gaDays != null || slots.badDate;
-    const article = GUIDE.find((a) => a.id === reading.articleId) ?? null;
+    const article = this.#find(reading.articleId);
     const age = reading.intent === 'AGE' || canCalculate(slots) || (this.#waitingForAge && Boolean(hasSlots));
     return {
       slots,
@@ -100,7 +107,7 @@ export class AssistantModel {
       // 規則認出是在問用藥時，不管 Claude 怎麼判讀都不回答
       boundary: rules.boundary === 'medicine' ? 'medicine' : BOUNDARIES[reading.intent] ?? null,
       age,
-      model: reading.intent === 'MODEL',
+      model: this.#topics.has('rop') && reading.intent === 'MODEL',
       search: !age || article != null || reading.intent === 'JUDGE',
       article,
     };
@@ -125,6 +132,8 @@ export class AssistantModel {
       const found = this.#search(q, plan);
       if (found.kind !== 'unknown' || !parts.length) parts.push(found);
     }
+    // 算了年齡，但同一句還問了別的：要說清楚那部分沒有回答
+    if (parts.length === 1 && plan.age && OTHER_TOPIC.test(q)) parts[0].text = [...parts[0].text, PARTLY_TEXT];
     return AssistantModel.#merge(parts);
   }
 
@@ -145,8 +154,8 @@ export class AssistantModel {
     if (result.term) return AssistantModel.#reply({ kind: 'answer', ...base, text: ['滿 37 週出生不算早產，看實際年齡就可以。'], ageResult: result });
     const text = [...result.text];
     if (approx) text.push('你只給了大概的月齡，所以結果是約略值；填出生日期會更準。');
-    if (!partial) text.push('看生長、發展和副食品用矯正年齡；打預防針看實際年齡。');
-    return AssistantModel.#reply({ kind: 'answer', ...base, text, ageResult: result, related: partial ? [] : ['age-until', 'age-food'] });
+    if (!partial && this.#topics.has('age')) text.push('看生長、發展和副食品用矯正年齡；打預防針看實際年齡。');
+    return AssistantModel.#reply({ kind: 'answer', ...base, text, ageResult: result, related: this.#only(partial ? [] : ['age-until', 'age-food']) });
   }
 
   #askAge(message, slots) {
@@ -160,7 +169,7 @@ export class AssistantModel {
     const text = stage && !shown
       ? ['3D 眼球只畫到第 3 期，沒有第 4、5 期（視網膜剝離）。可以先看第 3 期。']
       : [stage ? `可以在 3D 眼球看第 ${stage} 期的樣子。` : '可以用 3D 眼球看血管怎麼長、哪裡會出問題。'];
-    return AssistantModel.#reply({ kind: 'answer', text, tools: ['rop'], stage: shown ? stage : stage ? MAX_MODEL_STAGE : null, related: ['rop-stages'] });
+    return AssistantModel.#reply({ kind: 'answer', text, tools: ['rop'], stage: shown ? stage : stage ? MAX_MODEL_STAGE : null, related: this.#only(['rop-stages']) });
   }
 
   #search(q, plan) {
@@ -168,21 +177,22 @@ export class AssistantModel {
     const own = dropNegated(q);
     const query = !Retriever.inTopic(own) && FOLLOW_UP.test(own) && this.#lastArticle ? normalize(this.#lastArticle.title) + own : own;
     const results = Retriever.inTopic(query) ? this.#retriever.search(query) : [];
-    const stageArticle = plan.stage && ASK_STAGE.test(own) ? GUIDE.find((a) => a.id === 'rop-stages') : null;
+    const stageArticle = plan.stage && ASK_STAGE.test(own) ? this.#find('rop-stages') : null;
     // 問「第 2 期是什麼」時，直接用分期那篇
     const article = plan.article !== undefined ? plan.article : stageArticle ?? (results[0]?.sure ? results[0].article : null);
     if (!article && plan.boundary === 'judge') {
-      return AssistantModel.#reply({ kind: 'answer', text: [BOUNDARY_TEXT.judgeOnly], related: ['rop-signs', 'age-behind'] });
+      return AssistantModel.#reply({ kind: 'answer', text: [BOUNDARY_TEXT.judgeOnly], related: this.#only(['rop-signs', 'age-behind']) });
     }
     if (!article) {
       const close = results.slice(0, 3).map((r) => r.article.id);
       return AssistantModel.#reply({
         kind: 'unknown',
-        text: ['我的資料裡找不到這題的答案。目前只能回答「矯正年齡」和「早產兒視網膜病變（ROP）」，其他問題請問寶寶的醫師或護理師。', UNSURE_TEXT],
-        related: close.length ? close : ['age-what', 'rop-what'],
+        text: [this.#unknownText(), UNSURE_TEXT],
+        related: close.length ? close : this.#only(['age-what', 'rop-what']),
+        showForm: !this.#articles.length && /年齡|早產/.test(own), // 問的是矯正年齡，至少可以幫忙算
       });
     }
-    const topic = article.id.split('-')[0];
+    const topic = topicOf(article.id);
     this.#lastArticle = article;
     return AssistantModel.#reply({
       kind: 'answer',
@@ -195,6 +205,21 @@ export class AssistantModel {
       stage: plan.stage && plan.stage <= MAX_MODEL_STAGE ? plan.stage : null,
       related: results.map((r) => r.article.id).filter((id, i) => results[i].sure && id !== article.id && id.startsWith(topic)).slice(0, 2),
     });
+  }
+
+  #unknownText() {
+    if (!this.#articles.length) return '這裡目前只能計算矯正年齡，不回答其他問題。請問寶寶的醫師或護理師。';
+    const names = { age: '「矯正年齡」', rop: '「早產兒視網膜病變（ROP）」' };
+    return `我的資料裡找不到這題的答案。目前只能回答${[...this.#topics].map((t) => names[t]).join('和')}，其他問題請問寶寶的醫師或護理師。`;
+  }
+
+  #find(id) {
+    return this.#articles.find((a) => a.id === id) ?? null;
+  }
+
+  /** 只留下現在能回答的文章 */
+  #only(ids) {
+    return ids.filter((id) => this.#find(id));
   }
 
   static #reply(r) {

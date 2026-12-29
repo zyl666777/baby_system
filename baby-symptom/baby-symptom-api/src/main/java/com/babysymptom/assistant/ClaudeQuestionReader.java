@@ -46,6 +46,7 @@ public class ClaudeQuestionReader implements QuestionReader {
 
             文章：
             """;
+    private static final String NO_ARTICLES = "（目前沒有開放任何文章，網站只計算矯正年齡。不要選 ANSWER 或 MODEL，這類問題選 UNKNOWN；前面的危險徵兆照常判讀。）";
     private static final long MAX_TOKENS = 4000; // 含思考；結果本身很短
 
     private final AnthropicClient client;
@@ -66,9 +67,9 @@ public class ClaudeQuestionReader implements QuestionReader {
         // 家長在畫面前等，等太久不如直接用規則版
         this.client = http.timeout(Duration.ofSeconds(12)).maxRetries(0).build();
         this.model = model;
-        this.system = INSTRUCTIONS + guide.all().stream()
+        this.system = INSTRUCTIONS + (guide.all().isEmpty() ? NO_ARTICLES : guide.all().stream()
                 .map(a -> "<article id=\"" + a.id() + "\">\n" + a.title() + "\n" + a.text() + "\n</article>")
-                .collect(Collectors.joining("\n"));
+                .collect(Collectors.joining("\n")));
     }
 
     @Override

@@ -11,6 +11,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -37,7 +38,11 @@ class ClaudeQuestionReaderTest {
             x.close();
         });
         server.start();
-        reader = new ClaudeQuestionReader(new GuideArticles(JSON), "claude-opus-5-6",
+        reader = reader(List.of(new GuideArticles.Article("rop-what", "ROP 是什麼？", "測試內容")));
+    }
+
+    private ClaudeQuestionReader reader(List<GuideArticles.Article> articles) {
+        return new ClaudeQuestionReader(new GuideArticles(articles), "claude-opus-5-6",
                 "http://127.0.0.1:" + server.getAddress().getPort(), "test-key");
     }
 
@@ -46,7 +51,7 @@ class ClaudeQuestionReaderTest {
 
     private void reply(String stopReason, String text) throws Exception {
         body = JSON.writeValueAsString(Map.of("id", "msg_1", "type", "message", "role", "assistant", "model", "claude-opus-5-6",
-                "stop_reason", stopReason, "content", java.util.List.of(Map.of("type", "text", "text", text)),
+                "stop_reason", stopReason, "content", List.of(Map.of("type", "text", "text", text)),
                 "usage", Map.of("input_tokens", 1, "output_tokens", 1)));
     }
 
@@ -69,6 +74,15 @@ class ClaudeQuestionReaderTest {
         assertTrue(q.path("system").path(0).path("text").asText().contains("<article id=\"rop-what\">"));
         String user = q.path("messages").toString();
         assertTrue(user.contains("2026-12-28") && user.contains("age-what") && user.contains("ROP＜b>是啥"), user);
+    }
+
+    @Test
+    void withoutArticlesOnlyAgeAndDangerAreAsked() throws Exception {
+        reader = reader(List.of());
+        reply("end_turn", "{\"intent\":\"AGE\",\"birthDate\":\"2026-09-01\",\"gestationWeeks\":28}");
+        assertEquals(28, read().gestationWeeks().orElseThrow());
+        String system = sent.get().path("system").path(0).path("text").asText();
+        assertTrue(system.contains("只計算矯正年齡") && system.contains("EMERGENCY") && !system.contains("<article"));
     }
 
     @Test

@@ -29,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AssistantApiTest {
     @Autowired MockMvc mvc;
     @MockitoBean QuestionReader reader;
+    @MockitoBean GuideArticles guide;
 
     private ResultActions ask(String ip, String question) throws Exception {
         return mvc.perform(post("/api/assistant/read").contentType(MediaType.APPLICATION_JSON)
@@ -44,6 +45,7 @@ class AssistantApiTest {
 
     @Test
     void returnsArticleWithoutLogin() throws Exception {
+        when(guide.contains("rop-what")).thenReturn(true);
         when(reader.read(anyString(), isNull(), any())).thenReturn(reading(Intent.ANSWER, "rop-what"));
         ask("10.0.0.1", "ROP是啥").andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "https://example.test"))

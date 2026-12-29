@@ -1,6 +1,13 @@
-// 早產兒衛教助理的資料：只涵蓋「矯正年齡」和「早產兒視網膜病變（ROP）」。
+// 早產兒衛教助理的資料：涵蓋「矯正年齡」和「早產兒視網膜病變（ROP）」。
 // 助理只會原文引用這裡的 text，不會自己編內容；要改答案就改這裡。
 // ⚠️ 內容依公開衛教資料改寫，正式公開前請由兒科、眼科醫師或護理師審閱。
+
+/**
+ * 目前開放回答的主題：'age'（矯正年齡的說明）、'rop'（視網膜病變與 3D 眼球）。
+ * 空的代表只計算矯正年齡，下面的文章都不顯示。醫護人員審閱後，把主題加回來就會恢復，
+ * 改完要執行 node scripts/export-assistant-guide.mjs 同步給後端。
+ */
+export const ACTIVE_TOPICS = [];
 
 /** 資料來源，checkedAt 是打開原始頁面核對的日期 */
 export const GUIDE_SOURCES = {
@@ -25,7 +32,7 @@ export const GUIDE_SOURCES = {
  * - sources：GUIDE_SOURCES 的鍵
  * - tool：附帶的工具（age＝幫我算、rop＝打開 3D 眼球、log＝寶寶紀錄）
  */
-export const GUIDE = [
+export const ALL_ARTICLES = [
   // ---------- 矯正年齡 ----------
   {
     id: 'age-what', title: '矯正年齡是什麼？',
@@ -156,5 +163,14 @@ export const GUIDE = [
   },
 ];
 
+export const topicOf = (articleId) => articleId.split('-')[0];
+
+/** 助理現在能回答的文章 */
+export const GUIDE = ALL_ARTICLES.filter((a) => ACTIVE_TOPICS.includes(topicOf(a.id)));
+
 /** 一打開頁面時的建議問題 */
-export const STARTERS = ['幫我算矯正年齡', '矯正年齡要用到幾歲？', '哪些早產兒需要做 ROP 篩檢？', '打開 ROP 第 2 期的 3D 眼球'];
+export const STARTERS = [
+  '幫我算矯正年齡',
+  ...(ACTIVE_TOPICS.includes('age') ? ['矯正年齡要用到幾歲？'] : []),
+  ...(ACTIVE_TOPICS.includes('rop') ? ['哪些早產兒需要做 ROP 篩檢？', '打開 ROP 第 2 期的 3D 眼球'] : []),
+];
