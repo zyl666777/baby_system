@@ -1,0 +1,48 @@
+/* 早產兒衛教助理。共用 log.css 的色票與按鈕樣式 */
+@import './log.css';
+
+.chat { max-width: 760px; margin: 0 auto; padding: 24px 16px 0; }
+.chat-intro h2 { font-size: 1.4rem; line-height: 1.35; margin-bottom: 6px; }
+.chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chat-chips button { min-height: 44px; text-align: left; color: var(--accent); font-weight: 600; background: var(--block); border-color: transparent; }
+.chat-chips button:hover { border-color: var(--accent); }
+
+.chat-log { display: grid; gap: 20px; padding: 24px 0; }
+.ask { justify-self: end; max-width: 85%; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: #fff; overflow-wrap: anywhere; }
+.reply { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; scroll-margin-top: 80px; min-width: 0; }
+.chat-wait { margin: 0; color: var(--muted); line-height: 1.75; scroll-margin-bottom: 100px; }
+.reply:focus { outline: none; }
+.reply h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.reply p { margin: 0 0 8px; line-height: 1.75; }
+.reply .lead { background: var(--block); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+.reply .lead p:last-child { margin-bottom: 0; }
+.reply .boundary { font-weight: 700; }
+.reply .btns { margin-top: 12px; }
+.reply .btns > * { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+.reply a.primary { border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+.reply-sources { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.reply-sources ul { margin: 4px 0 0; padding-left: 1.2em; }
+.reply-sources li { padding: 3px 0; line-height: 1.5; }
+.reply-sources a { color: var(--accent); overflow-wrap: anywhere; }
+.reply-related { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+.reply-related .chat-chips { margin-top: 6px; }
+.reply-related button { font-size: 0.9rem; }
+
+/* 危險徵兆：和網站一致不用紅底，靠位置、粗體和撥號按鈕凸顯 */
+.reply.danger-reply { background: #F6E0D7; border: 2px solid #8f4a35; }
+.reply.danger-reply h3 { font-size: 1.2rem; line-height: 1.4; }
+
+.age-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; margin-top: 12px; }
+.age-form label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.age-form input { min-height: 44px; color: var(--text); }
+.age-form button { min-height: 44px; }
+
+.chat-form {
+  position: sticky; bottom: var(--ticker-h, 0px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+  padding: 12px 0; background: var(--bg); border-top: 1px solid var(--line);
+}
+.chat-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chat-form input { min-height: 48px; font-size: 1rem; border-color: #7C8F84; }
+.chat-form button { min-width: 76px; font-weight: 600; }
+
+@media (max-width: 600px) { .reply { scroll-margin-top: 104px; } }

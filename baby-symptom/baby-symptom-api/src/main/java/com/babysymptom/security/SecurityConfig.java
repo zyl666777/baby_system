@@ -57,6 +57,8 @@ public class SecurityConfig {
                 // 公開：衛教知識（讀已發布內容、家長／醫護投稿；投稿有欄位驗證與頻率限制，見 KnowledgeService）
                 .requestMatchers(antMatcher(HttpMethod.GET, "/api/knowledge"),
                         antMatcher(HttpMethod.POST, "/api/knowledge/submissions")).permitAll()
+                // 公開：早產兒衛教助理（有字數與次數限制，見 AssistantService）
+                .requestMatchers(antMatcher(HttpMethod.POST, "/api/assistant/read")).permitAll()
                 .requestMatchers(antMatcher("/"), antMatcher("/login"), antMatcher("/error")).permitAll()
                 // 管理：一定要登入且是 ADMIN
                 .requestMatchers(antMatcher("/admin"), antMatcher("/admin/**"), antMatcher("/api/admin/**")).hasRole("ADMIN")
@@ -65,7 +67,8 @@ public class SecurityConfig {
             // 回報 API 由其他網域（GitHub Pages）呼叫、不使用登入 Cookie，所以不需要 CSRF token；
             // 其他會修改資料的請求（管理後台）仍然要 CSRF
             .csrf(c -> c.ignoringRequestMatchers(antMatcher(HttpMethod.POST, "/api/feedback"),
-                    antMatcher(HttpMethod.POST, "/api/knowledge/submissions")))
+                    antMatcher(HttpMethod.POST, "/api/knowledge/submissions"),
+                    antMatcher(HttpMethod.POST, "/api/assistant/read")))
             .formLogin(f -> f.defaultSuccessUrl("/admin/", true))
             .addFilterBefore(new LoginStyleFilter(), CsrfFilter.class) // 登入頁配色
             .logout(l -> l.logoutSuccessUrl("/login?logout"))
@@ -115,6 +118,7 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/feedback", feedbackApi);
         source.registerCorsConfiguration("/api/knowledge", publicApi);
         source.registerCorsConfiguration("/api/knowledge/submissions", feedbackApi);
+        source.registerCorsConfiguration("/api/assistant/read", feedbackApi);
         return source;
     }
 }

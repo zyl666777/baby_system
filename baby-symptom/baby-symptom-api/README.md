@@ -98,6 +98,7 @@ erDiagram
 | GET | `/api/admin/knowledge?status=DRAFT` | 管理員 | 衛教知識列表（含草稿、下架） |
 | POST | `/api/admin/knowledge` | 管理員 | 直接新增 |
 | PUT | `/api/admin/knowledge/{id}` | 管理員 | 修改、審閱、發布（需帶 `version`；發布必填審閱者） |
+| POST | `/api/assistant/read` | 公開 | 早產兒助理：判讀家長在問哪一題（選用，預設關閉） |
 
 ### 衛教知識庫（V4）
 
@@ -109,6 +110,27 @@ erDiagram
 
 回報與衛教投稿送出時，如果 `models/` 裡有 PyTorch 匯出的 `model.onnx`、`tokenizer.json`、`labels.json`，後端會用 ONNX Runtime 分類，結果存在 `ai_*` 欄位，後台顯示「AI：…」標籤並把可疑的排到最後。
 模型只用來排序，不會自動刪除或發布。沒放模型時自動停用，其他功能不受影響。模型資料夾可以用 `app.classifier.dir` 改；匯出格式見根目錄的 `ml/README.md`。測試在 `src/test/java/com/babysymptom/knowledge/KnowledgeApiTest.java`（`mvn test`）。
+
+### 早產兒助理的 Claude 判讀（選用）
+
+`assistant/` 套件請 Claude 判斷家長在問哪一題，只回傳文章代碼、危險程度和日期，不回傳任何要顯示的文字。預設關閉，開啟後會產生 API 費用。
+
+```powershell
+$env:ANTHROPIC_API_KEY = "自己的金鑰"
+$env:ASSISTANT_ENABLED = "true"
+```
+
+| 環境變數 | 預設 | 用途 |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | 無 | Claude API 金鑰，只放在後端 |
+| `ASSISTANT_ENABLED` | `false` | 是否開啟 |
+| `ASSISTANT_MODEL` | `claude-opus-5-6` | 使用的模型 |
+| `ASSISTANT_PER_IP_LIMIT` | `15` | 同一來源每 10 分鐘的次數 |
+| `ASSISTANT_DAILY_LIMIT` | `200` | 全站每天的次數；記在記憶體，重新啟動會歸零 |
+
+- 真正的費用上限請在 Anthropic Console 設定，這裡的次數限制只是第一道。
+- 本站不把問題存進資料庫，也不寫進日誌；Anthropic 端的資料保留依它的政策（預設模型需要保留 30 天）。
+- 文章在 `src/main/resources/assistant/articles.json`，由前端專案的 `scripts/export-assistant-guide.mjs` 產生，不要直接改。
 
 ## 資安設計（藍隊重點）
 

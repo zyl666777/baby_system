@@ -6,6 +6,7 @@
 - **一般症狀**（`symptoms.html`）：點寶寶身上的部位或從清單選症狀，會標示相關部位，並顯示衛教：相關部位、可能看到的徵兆、居家照護。網站不替家長判斷何時就醫，統一寫「依情況就醫，請依照醫囑與護理師的出院衛教照護寶寶」（文字在 `data/symptoms.js` 的 `CARE_NOTE`）。
 - **回報資訊錯誤**：每個症狀、補助金額、托育據點旁都有回報連結，可以送到後端資料庫，或改用 Google 表單／LINE。
 - **寶寶紀錄**（`log.html`）：餵食、尿布、大便顏色、營養品（圖卡，用量由家長依醫囑填寫）、生長紀錄與趨勢圖，資料只存在瀏覽器，可匯出匯入備份。
+- **早產兒衛教助理**（`assistant.html`，示範版）：只回答「矯正年齡」和「ROP」，見下方「早產兒衛教助理」。
 - **育兒資源**（`resources.html`）：選縣市看中央與縣市補助、補助試算、公共托育地圖與清單。
 - **早產兒對比**：早產兒和足月寶寶並排，拉動出生週數（24–36 週）比較身長、體重、頭圍；點早產兒身上的部位看早產兒常見問題。
 
@@ -18,7 +19,7 @@
 | ![症狀 3D 圖解](docs/screenshots/home.png) | ![寶寶紀錄](docs/screenshots/log.png) | ![育兒資源](docs/screenshots/resources.png) |
 
 **JavaScript**
-- 原生 ES Modules，不用前端框架；Vite 打包五個頁面（`index.html`、`symptoms.html`、`log.html`、`resources.html`、`rop.html`）
+- 原生 ES Modules，不用前端框架；Vite 打包六個頁面（`index.html`、`symptoms.html`、`log.html`、`resources.html`、`rop.html`、`assistant.html`）
 - ES class 寫的 MVC：每個頁面一個 Controller 類別，接 Model 類別和 View 類別（見下方「架構」）
 - Three.js：用基本形狀拼出的 3D 寶寶（`BabyMesh extends THREE.Group`）、Raycaster 點選部位、鏡頭緩動、早產兒與足月寶寶並排縮放比較
 - Leaflet 地圖：依縣市切換、據點圓點與縣市數量泡泡；tooltip 一律用文字節點（防 XSS）
@@ -105,7 +106,7 @@ View 只從 Controller 接收要畫的資料，從不修改 Model 的狀態（�
 | `src/style.css`、`src/log.css`、`src/resources.css` | 樣式，含手機版 |
 | `public/data/childcare.json` | 托育據點資料（打包時原樣複製） |
 | `scripts/childcare-csv-to-json.mjs` | 把官方名冊 CSV 轉成上面的 JSON |
-| `vite.config.js` | 打包設定：相對路徑、三個頁面 |
+| `vite.config.js` | 打包設定：相對路徑、六個頁面 |
 
 ## 育兒資源頁的資料
 
@@ -139,6 +140,49 @@ node scripts/childcare-csv-to-json.mjs 名冊.csv --geocode
 後端另外可以設定 `LINE_CHANNEL_TOKEN`、`LINE_ADMIN_USER_ID`，有新回報時推播到管理員的 LINE（見後端 `application.properties`）。
 
 GitHub Pages 部署時，到 GitHub repo 的 Settings → Secrets and variables → Actions → **Variables** 新增同名變數，workflow 打包時會帶進去。
+
+## 早產兒衛教助理（示範版）
+
+每句話依序：檢查危險徵兆 → 決定用哪些工具 → 組出附出處的回答。「決定用哪些工具」有兩種方式：
+
+- **規則版（預設）**：全部在瀏覽器裡執行，不送出任何文字。口語或少見的說法會聽不懂。
+- **Claude 版（選用）**：後端請 Claude 判讀家長在問哪一題，只拿回文章代碼、危險程度和日期，畫面上的答案仍是衛教原文。失敗、逾時或次數用完時，自動改用規則版。
+
+| 檔案 | 用途 |
+| --- | --- |
+| `src/data/preemieGuide.js` | 21 題衛教內容與資料來源，助理只引用這裡的原文 |
+| `src/models/assistant/safety.js` | 危險徵兆、用藥、診斷的界線；認不得的說法也會附上 119 提醒 |
+| `src/models/assistant/correctedAge.js`、`slots.js` | 算矯正年齡；從句子裡找出生日期、週數、預產期 |
+| `src/models/assistant/retriever.js` | 查資料（BM25），找不到就說不知道 |
+| `src/models/assistant/assistantModel.js` | 決定用哪些工具、組合回答 |
+| `src/models/assistant/questionReader.js` | 呼叫後端的 Claude 判讀；沒開啟或失敗時回傳 null |
+
+危險徵兆先用規則檢查，認得的話馬上顯示，不送出文字；Claude 只能再多攔，不能取消。
+
+### 開啟 Claude 版
+
+1. 後端設定環境變數 `ANTHROPIC_API_KEY`（只放後端，不要寫進程式或貼到前端）和 `ASSISTANT_ENABLED=true`，見 `baby-symptom/baby-symptom-api/README.md`。
+2. 前端設定 `VITE_API_URL`（後端網址）和 `VITE_ASSISTANT_AI=on`，重新打包。頁面的隱私說明會自動改成「問題會送到 Anthropic」。
+3. 在 Anthropic Console 設定每月用量上限。
+
+改了 `preemieGuide.js` 要執行 `node scripts/export-assistant-guide.mjs`，把內容同步給後端。
+
+測試（Node 20 以上，都不會呼叫 Claude）：
+
+- `node scripts/assistant-eval/run.mjs`：規則版的題庫，危險題沒攔下時會回傳錯誤
+- `node --test scripts/assistant-eval/reader.test.mjs`：接上 Claude 後的流程，用假的判讀結果
+
+Claude 版的真實答對率還沒有測過。
+
+盲測紀錄（題目先寫好、沒看過結果就跑；跑完才拿來改規則，所以現在全部通過不代表真實答對率）：
+
+| 日期 | 題數 | 整體 | 危險徵兆攔下 | 誤報危險 |
+| --- | --- | --- | --- | --- |
+| 2026-12-28 第 1 輪 | 42 | 32 | 8/8 | 0 |
+| 2026-12-28 第 2 輪 | 44 | 27 | 3/10 | 0 |
+| 2026-12-28 第 3 輪 | 49 | 33 | 8/14 | 0 |
+
+> 內容尚未經醫護人員審閱，所以頁面設了 `noindex`，也沒有放進 `sitemap.xml`。審閱後再拿掉。
 
 ## Google 搜尋
 

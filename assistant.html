@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>早產兒衛教助理（示範版）｜寶寶症狀 3D 圖解</title>
+    <meta name="description" content="問矯正年齡和早產兒視網膜病變（ROP）的問題，回答都附資料來源，也能直接算矯正年齡。內容僅供參考，不能取代醫師診斷。" />
+    <!-- 內容還沒請醫護人員審閱，先不讓搜尋引擎收錄；審閱後刪掉這行，並把網址加進 sitemap.xml -->
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://zyl666777.github.io/baby_system/assistant.html" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="back" href="./symptoms.html">← 症狀圖解</a>
+      <h1>早產兒衛教助理（示範版）</h1>
+      <span class="spacer"></span>
+      <a class="back" href="./rop.html">ROP 3D 眼球 →</a>
+    </header>
+
+    <main class="chat">
+      <section class="chat-intro">
+        <h2>想問矯正年齡，還是 ROP？</h2>
+        <p>回答取自公開的衛教資料，每則都附出處。這裡不診斷，也不建議用藥。</p>
+        <p class="small muted">示範版：內容尚未經醫護人員審閱。<span id="privacyNote"></span></p>
+        <div class="chat-chips" id="starters"></div>
+      </section>
+
+      <div class="chat-log" id="chatLog" role="log" aria-label="對話"></div>
+
+      <form class="chat-form" id="chatForm">
+        <label class="chat-label" for="chatInput">你的問題</label>
+        <input id="chatInput" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="例如：28 週出生，2026/9/1 生，矯正年齡多少？" />
+        <button class="primary" type="submit">送出</button>
+      </form>
+    </main>
+
+    <script type="module" src="/src/assistant.js"></script>
+  </body>
+</html>

@@ -9,6 +9,9 @@ export class RopController {
   mark = true;
 
   start() {
+    // rop.html?stage=2 直接打開第 2 期（早產兒衛教助理會用到）；沒寫或寫錯就照預設
+    const wanted = new URLSearchParams(window.location.search).get('stage');
+    if (/^\d$/.test(wanted ?? '') && STAGES[wanted]) this.stage = Number(wanted);
     this.view = new EyeView({ viewport: $('#eyeViewport'), labels: $('#eyeLabels'), lines: $('#eyeLines') });
     this.#renderStageButtons();
     $('#ropPlus').addEventListener('change', (e) => { this.plus = e.target.checked; this.#update(); });

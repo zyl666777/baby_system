@@ -32,7 +32,7 @@
 | `JAVA_OPTS` | `-Xmx384m -XX:+UseSerialGC` |
 | `WEBSITES_CONTAINER_START_TIME_LIMIT` | `600`（預設 230 秒，資料庫剛好在休眠時可能不夠） |
 
-選填：`CORS_ALLOWED_ORIGINS`（前端網域，預設 `https://zyl666777.github.io`）、`LINE_CHANNEL_TOKEN`、`LINE_ADMIN_USER_ID`。
+選填：`CORS_ALLOWED_ORIGINS`（前端網域，預設 `https://zyl666777.github.io`）、`LINE_CHANNEL_TOKEN`、`LINE_ADMIN_USER_ID`；要開啟早產兒助理的 Claude 判讀時，加 `ANTHROPIC_API_KEY` 和 `ASSISTANT_ENABLED=true`（會產生費用）。
 
 少了資料庫、`ADMIN_PASSWORD` 或 `FEEDBACK_IP_SALT` 時，程式會直接啟動失敗，避免用預設密碼上線。
 
@@ -51,13 +51,7 @@ az webapp deploy --resource-group <資源群組> --name <Web App 名稱> --src-p
 ## 4. 讓網站改讀 Azure
 
 GitHub repo 的 Settings → Secrets and variables → Actions → **Variables** 新增 `VITE_API_URL`，值是 Web App 網址（結尾不要加 `/`）。
-目前的 `.github/workflows/deploy-pages.yml` 還沒有把這個變數帶進打包步驟，要一起改：
-
-```yaml
-      - run: npm run build
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-```
+`.github/workflows/deploy-pages.yml` 打包時會帶進這個變數。要開啟早產兒助理的 Claude 判讀時，再新增 `VITE_ASSISTANT_AI`，值是 `on`。
 
 ## 使用免費額度要注意
 

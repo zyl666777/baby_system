@@ -53,6 +53,12 @@
             <artifactId>tokenizers</artifactId>
             <version>0.41.0</version>
         </dependency>
+        <!-- 早產兒衛教助理：用 Claude 判斷家長在問哪一題（選用，見 assistant/ClaudeQuestionReader） -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>3.24.0</version>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

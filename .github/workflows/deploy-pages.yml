@@ -36,6 +36,7 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_ASSISTANT_AI: ${{ vars.VITE_ASSISTANT_AI }}
           VITE_FEEDBACK_FORM_URL: ${{ vars.VITE_FEEDBACK_FORM_URL }}
           VITE_LINE_URL: ${{ vars.VITE_LINE_URL }}
       - uses: actions/upload-pages-artifact@v3
